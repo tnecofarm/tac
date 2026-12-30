@@ -1,609 +1,587 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>南風薈萃AI 創學中心場地預約系統</title>
-    <!-- Tailwind CSS -->
+    <!-- 載入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Noto Sans TC -->
+    <!-- 載入繁體中文與英文字型 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eff6ff',
-                            100: '#dbeafe',
-                            500: '#3b82f6',
-                            600: '#2563eb',
-                            700: '#1d4ed8',
-                            900: '#1e3a8a',
-                        }
+                        sans: ['"Noto Sans TC"', 'Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
-        /* 自訂捲軸與細部過渡效果 */
         body {
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            font-family: "Noto Sans TC", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
         }
-        .calendar-day {
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .calendar-cell {
             min-height: 92px;
-            transition: all 0.15s ease;
         }
         @media (max-width: 640px) {
-            .calendar-day {
+            .calendar-cell {
                 min-height: 74px;
             }
         }
-        .fade-in {
-            animation: fadeIn 0.2s ease-out forwards;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col antialiased">
 
     <!-- 頂部導覽列 -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col sm:flex-row justify-between items-center py-3 gap-3">
-                <!-- Logo 與標題 -->
-                <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
-                    <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('public')">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md">
-                            <i class="fa-solid fa-building-columns text-lg"></i>
-                        </div>
-                        <div>
-                            <h1 class="text-lg font-bold text-slate-900 leading-tight">南風薈萃AI 創學中心場地預約系統</h1>
-                        </div>
-                    </div>
+    <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- 系統主標題 -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-md shrink-0">
+                    <!-- Inline SVG 圖示：建築與行事曆 -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <h1 class="text-base sm:text-xl font-bold text-slate-900 truncate tracking-tight">
+                    南風薈萃AI 創學中心場地預約系統
+                </h1>
+            </div>
+
+            <!-- 右側狀態與切換按鈕 -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- 雲端同步狀態燈號 -->
+                <div id="cloudSyncBadge" class="hidden sm:flex items-center gap-1.5 bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 transition-colors">
+                    <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span id="cloudSyncText">雲端連線中...</span>
                 </div>
 
-                <!-- 導覽按鈕與聯絡資訊 -->
-                <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
-                    <div id="cloudSyncBadge" class="hidden sm:flex items-center gap-1.5 bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 transition-colors">
-                        <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                        <span id="cloudSyncText">雲端連線中...</span>
-                    </div>
-                    <div class="hidden lg:flex items-center gap-2 bg-blue-50 text-blue-800 px-3 py-1.5 rounded-full text-xs font-medium border border-blue-100">
-                        <i class="fa-solid fa-phone-volume text-blue-600"></i>
-                        <span>確認專線：謝老師 06-5922089#610</span>
-                    </div>
-                    <button id="navPublicBtn" onclick="switchView('public')" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm">
-                        <i class="fa-regular fa-calendar-check mr-1.5"></i>場地預約
-                    </button>
-                    <button id="navAdminBtn" onclick="handleAdminNavClick()" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200">
-                        <i class="fa-solid fa-user-shield mr-1.5"></i><span id="navAdminText">管理者後台</span>
-                    </button>
-                </div>
+                <!-- 前台 / 後台切換按鈕 -->
+                <button id="navPublicBtn" type="button" onclick="switchView('public')"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition">
+                    場地預約
+                </button>
+                <button id="navAdminBtn" type="button" onclick="handleAdminNavClick()"
+                    class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>管理者後台</span>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- 主要內容區 -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- 主要內容區域 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-        <!-- ==================== 公開場地預約視圖 ==================== -->
-        <section id="publicView" class="space-y-6 fade-in">
-            
-            <!-- 系統公告橫幅 -->
-            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 rounded-2xl p-5 sm:p-6 text-white shadow-md relative overflow-hidden">
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-medium backdrop-blur-sm mb-2">
-                            <i class="fa-solid fa-circle-info"></i> 預約須知
-                        </span>
-                        <h2 class="text-xl sm:text-2xl font-bold">線上查詢檔期與場地申請</h2>
-                        <p class="text-blue-100 text-sm mt-1 max-w-2xl">
-                            請先選擇下方欲預約的空間，查看行事曆已排定之研習與會議。送出申請後，請務必致電 <strong>AI創學中心謝老師 (06-5922089#610)</strong> 確認，待中心助理審核後即正式匯入行事曆。
+        <!-- ==================== 前台：場地預約檢視 ==================== -->
+        <section id="publicView" class="space-y-6">
+
+            <!-- 系統公告提醒橫幅 -->
+            <div class="bg-gradient-to-r from-indigo-50 via-blue-50 to-sky-50 border border-indigo-100 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="text-sm text-slate-700 leading-relaxed">
+                        <p class="font-semibold text-slate-900">預約須知與審核流程</p>
+                        <p class="mt-0.5">
+                            週六、週日及國定假日不開放線上預約。送出申請後，請務必致電
+                            <span class="font-bold text-indigo-700">AI 創學中心謝老師 (06-5922089#610)</span>
+                            確認，待助理於後台核准後，場次將正式匯入公開行事曆。
                         </p>
                     </div>
-                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-3.5 text-xs space-y-1.5 shrink-0">
-                        <div class="flex items-center gap-2"><i class="fa-regular fa-clock w-4 text-blue-200"></i> 開放時段：上午 08:00-12:00 / 下午 13:00-17:00（可複選全天）</div>
-                        <div class="flex items-center gap-2"><i class="fa-solid fa-ban w-4 text-amber-300"></i> 週六、週日及國定假日不開放一般線上預約</div>
-                    </div>
                 </div>
             </div>
 
-            <!-- 步驟一：選擇預約空間 -->
+            <!-- 步驟一：選擇預約場地 -->
             <div>
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">1</span>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">1</span>
                         選擇預約空間
-                    </h3>
+                    </h2>
+                    <span class="text-xs text-slate-500">點選空間以檢視該場地行事曆</span>
                 </div>
                 <div id="venueCardsContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- 由 JavaScript 動態渲染場地卡片 -->
+                    <!-- 由 JavaScript 動態產生三大場地卡片 -->
                 </div>
             </div>
 
-            <!-- 步驟二與三：行事曆與預約表單 -->
+            <!-- 步驟二與三：行事曆（左） + 預約表單（右） -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                
-                <!-- 左側：互動式行事曆 (佔 7 欄) -->
+
+                <!-- 左側：互動式公開行事曆 -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                                <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">2</span>
+                            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                                <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">2</span>
                                 <span id="calendarVenueTitle">3樓 視聽教室</span> 行事曆
-                            </h3>
-                            <p class="text-xs text-slate-500 mt-0.5">點擊行事曆上的平日空白日期，可快速帶入預約表單</p>
+                            </h2>
+                            <p class="text-xs text-slate-500 mt-0.5">點擊平日日期可快速帶入預約表單（僅顯示已核准之研習與會議）</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="changeMonth(-1)" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="上個月">
-                                <i class="fa-solid fa-chevron-left text-xs"></i>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="changeMonth(-1)" aria-label="上個月"
+                                class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                                </svg>
                             </button>
-                            <span id="currentMonthLabel" class="text-sm font-bold text-slate-800 min-w-[100px] text-center">2026年 12月</span>
-                            <button onclick="changeMonth(1)" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 transition" title="下個月">
-                                <i class="fa-solid fa-chevron-right text-xs"></i>
+                            <span id="calendarMonthLabel" class="min-w-[110px] text-center font-bold text-slate-800 text-sm">2026年 12月</span>
+                            <button type="button" onclick="changeMonth(1)" aria-label="下個月"
+                                class="p-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                </svg>
                             </button>
-                            <button onclick="goToToday()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition">
+                            <button type="button" onclick="goToToday()"
+                                class="ml-1 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
                                 今天
                             </button>
                         </div>
                     </div>
 
                     <!-- 圖例說明 -->
-                    <div class="px-4 sm:px-5 py-2.5 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span> 已核准排定
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> 審核中 (待電話確認)
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-sm bg-rose-100 border border-rose-300"></span> 週末 / 國定假日 (不開放)
-                        </div>
+                    <div class="px-4 sm:px-5 py-2.5 bg-slate-50/80 border-b border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-blue-500"></span>上午已排定</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>下午已排定</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600"></span>全天已排定</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-200 border border-rose-300"></span>週末／國定假日不開放</span>
                     </div>
 
-                    <!-- 星期標頭 -->
-                    <div class="grid grid-cols-7 border-b border-slate-100 bg-white text-center text-xs font-semibold py-2">
-                        <div class="text-rose-500">日</div>
-                        <div class="text-slate-600">一</div>
-                        <div class="text-slate-600">二</div>
-                        <div class="text-slate-600">三</div>
-                        <div class="text-slate-600">四</div>
-                        <div class="text-slate-600">五</div>
-                        <div class="text-rose-500">六</div>
+                    <!-- 星期標題列 -->
+                    <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-xs font-bold text-slate-600">
+                        <div class="py-2.5 text-rose-500">日</div>
+                        <div class="py-2.5">一</div>
+                        <div class="py-2.5">二</div>
+                        <div class="py-2.5">三</div>
+                        <div class="py-2.5">四</div>
+                        <div class="py-2.5">五</div>
+                        <div class="py-2.5 text-rose-500">六</div>
                     </div>
 
                     <!-- 日期格網 -->
-                    <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 bg-slate-100">
-                        <!-- 由 JavaScript 動態產生 -->
-                    </div>
-
-                    <!-- 選定日期詳細排程預覽 -->
-                    <div id="dayDetailPanel" class="p-4 bg-slate-50 border-t border-slate-200 hidden">
-                        <div class="flex items-center justify-between mb-2">
-                            <h4 id="dayDetailTitle" class="text-sm font-bold text-slate-800"></h4>
-                            <button onclick="document.getElementById('dayDetailPanel').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                        <div id="dayDetailContent" class="space-y-2 text-xs"></div>
+                    <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100">
+                        <!-- 由 JavaScript 動態繪製 -->
                     </div>
                 </div>
 
-                <!-- 右側：填寫預約表單 (佔 5 欄) -->
+                <!-- 右側：線上預約申請表單 -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
-                    <div class="mb-4 pb-3 border-b border-slate-100">
-                        <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
-                            <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold">3</span>
-                            填寫場地預約單
-                        </h3>
-                        <p class="text-xs text-slate-500 mt-1">
-                            目前預約場地：<span id="formVenueBadge" class="font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">3樓 視聽教室 (大會議室)</span>
-                        </p>
+                    <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                            填寫預約資料
+                        </h2>
+                        <span id="formSelectedVenueBadge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                            3樓 視聽教室
+                        </span>
                     </div>
 
-                    <form id="bookingForm" onsubmit="handlePublicBookingSubmit(event)" class="space-y-4">
+                    <form id="bookingForm" class="space-y-4">
                         <!-- 預約日期 -->
                         <div>
-                            <label for="bookDate" class="block text-xs font-semibold text-slate-700 mb-1">
-                                預約日期（限週一至週五，國定假日不開放） <span class="text-rose-500">*</span>
+                            <label for="bookDate" class="block text-sm font-semibold text-slate-700 mb-1">
+                                想預約的日期 <span class="text-rose-500">*</span>
                             </label>
-                            <input type="date" id="bookDate" required onchange="validateSelectedDateAndSlots()"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
-                            <p id="dateRestrictionMsg" class="hidden text-xs text-rose-600 mt-1.5 font-medium flex items-center gap-1.5 bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200">
-                                <i class="fa-solid fa-circle-exclamation shrink-0"></i>
-                                <span></span>
-                            </p>
+                            <input type="date" id="bookDate" required
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                            <p id="dateRestrictionHint" class="hidden mt-1.5 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
                         </div>
 
-                        <!-- 預約時段 (支援複選與全天選項) -->
+                        <!-- 預約時段（支援複選與全天） -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1.5">
-                                預約時段（可複選上午、下午或直接選全天） <span class="text-rose-500">*</span>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                預約時段（可複選或選全天） <span class="text-rose-500">*</span>
                             </label>
-                            <div class="grid grid-cols-2 gap-3">
-                                <label id="slotMorningLabel" class="relative flex flex-col p-3 rounded-xl border-2 border-slate-200 cursor-pointer hover:border-blue-400 transition">
-                                    <input type="checkbox" name="bookSlot" value="morning" class="sr-only" onchange="handleIndividualSlotChange()">
-                                    <span class="text-sm font-bold text-slate-800 flex items-center justify-between">
-                                        <span><i id="slotMorningCheckIcon" class="fa-regular fa-square mr-1.5 text-slate-400"></i>上午時段</span>
-                                        <i class="fa-solid fa-sun text-amber-500"></i>
-                                    </span>
-                                    <span class="text-xs text-slate-500 mt-0.5">08:00 - 12:00</span>
-                                    <span id="slotMorningStatus" class="text-[11px] font-medium mt-1.5 text-emerald-600">可申請</span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <!-- 上午選項 -->
+                                <label id="slotMorningLabel" class="relative flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-400 transition select-none">
+                                    <input type="checkbox" name="bookSlot" value="morning" id="slotMorningCheckbox"
+                                        class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                    <div class="text-sm leading-tight">
+                                        <div class="font-semibold text-slate-800">上午時段</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">08:00 - 12:00</div>
+                                        <div id="slotMorningStatus" class="text-[11px] font-medium mt-1 text-emerald-600">可預約</div>
+                                    </div>
                                 </label>
 
-                                <label id="slotAfternoonLabel" class="relative flex flex-col p-3 rounded-xl border-2 border-slate-200 cursor-pointer hover:border-blue-400 transition">
-                                    <input type="checkbox" name="bookSlot" value="afternoon" class="sr-only" onchange="handleIndividualSlotChange()">
-                                    <span class="text-sm font-bold text-slate-800 flex items-center justify-between">
-                                        <span><i id="slotAfternoonCheckIcon" class="fa-regular fa-square mr-1.5 text-slate-400"></i>下午時段</span>
-                                        <i class="fa-solid fa-cloud-sun text-indigo-500"></i>
-                                    </span>
-                                    <span class="text-xs text-slate-500 mt-0.5">13:00 - 17:00</span>
-                                    <span id="slotAfternoonStatus" class="text-[11px] font-medium mt-1.5 text-emerald-600">可申請</span>
+                                <!-- 下午選項 -->
+                                <label id="slotAfternoonLabel" class="relative flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-indigo-400 transition select-none">
+                                    <input type="checkbox" name="bookSlot" value="afternoon" id="slotAfternoonCheckbox"
+                                        class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                    <div class="text-sm leading-tight">
+                                        <div class="font-semibold text-slate-800">下午時段</div>
+                                        <div class="text-xs text-slate-500 mt-0.5">13:00 - 17:00</div>
+                                        <div id="slotAfternoonStatus" class="text-[11px] font-medium mt-1 text-emerald-600">可預約</div>
+                                    </div>
                                 </label>
                             </div>
 
-                            <!-- 全天快速複選卡片 -->
-                            <label id="slotFulldayLabel" class="mt-2.5 relative flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 cursor-pointer hover:border-blue-400 transition">
-                                <input type="checkbox" id="slotFulldayCheckbox" class="sr-only" onchange="handleFulldayToggle()">
-                                <div class="flex items-center gap-2">
-                                    <i id="slotFulldayCheckIcon" class="fa-regular fa-square text-slate-400"></i>
-                                    <div>
-                                        <span class="text-sm font-bold text-slate-800">全天時段（上午＋下午）</span>
-                                        <span class="text-xs text-slate-500 ml-1.5">08:00 - 17:00</span>
+                            <!-- 全天快速選項 -->
+                            <label id="slotFulldayLabel" class="mt-2.5 flex items-center justify-between p-3 rounded-xl border border-indigo-200 bg-indigo-50/50 cursor-pointer hover:border-indigo-400 transition select-none">
+                                <div class="flex items-center gap-2.5">
+                                    <input type="checkbox" id="slotFulldayCheckbox"
+                                        class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                    <div class="text-sm">
+                                        <span class="font-bold text-indigo-900">全天時段</span>
+                                        <span class="text-xs text-indigo-700 ml-1.5">08:00 - 17:00（同時預約上午與下午）</span>
                                     </div>
                                 </div>
-                                <span id="slotFulldayStatus" class="text-[11px] font-medium text-emerald-600">可申請</span>
+                                <span id="slotFulldayStatus" class="text-[11px] font-semibold text-indigo-600">可選</span>
                             </label>
                         </div>
 
-                        <!-- 活動/會議名稱 -->
+                        <!-- 活動／研習名稱 -->
                         <div>
-                            <label for="bookTitle" class="block text-xs font-semibold text-slate-700 mb-1">
-                                研習 / 會議名稱 <span class="text-rose-500">*</span>
+                            <label for="bookTitle" class="block text-sm font-semibold text-slate-700 mb-1">
+                                研習或會議名稱 <span class="text-rose-500">*</span>
                             </label>
-                            <input type="text" id="bookTitle" required placeholder="例如：生成式 AI 教學應用工作坊"
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                            <input type="text" id="bookTitle" required placeholder="例如：AI 數位教學工作坊"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                         </div>
 
-                        <!-- 姓名與單位 -->
+                        <!-- 預約者姓名與單位 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="bookName" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="bookName" class="block text-sm font-semibold text-slate-700 mb-1">
                                     預約者姓名 <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="bookName" required placeholder="王小明"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                <input type="text" id="bookName" required placeholder="請輸入真實姓名"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                             </div>
                             <div>
-                                <label for="bookUnit" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="bookUnit" class="block text-sm font-semibold text-slate-700 mb-1">
                                     預約人單位 <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="text" id="bookUnit" required placeholder="例如：臺南市〇〇國小"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                <input type="text" id="bookUnit" required placeholder="學校或機關單位名稱"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                             </div>
                         </div>
 
-                        <!-- 電話與 Email -->
+                        <!-- 聯絡電話與電子郵件 -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label for="bookPhone" class="block text-xs font-semibold text-slate-700 mb-1">
-                                    連絡電話 <span class="text-rose-500">*</span>
+                                <label for="bookPhone" class="block text-sm font-semibold text-slate-700 mb-1">
+                                    聯絡電話 <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="tel" id="bookPhone" required placeholder="0912-345-678 或市話"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                <input type="tel" id="bookPhone" required placeholder="0912-345678 或市話分機"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                             </div>
                             <div>
-                                <label for="bookEmail" class="block text-xs font-semibold text-slate-700 mb-1">
+                                <label for="bookEmail" class="block text-sm font-semibold text-slate-700 mb-1">
                                     聯絡電子郵件 <span class="text-rose-500">*</span>
                                 </label>
-                                <input type="email" id="bookEmail" required placeholder="name@tn.edu.tw"
-                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition">
+                                <input type="email" id="bookEmail" required placeholder="example@tn.edu.tw"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
                             </div>
                         </div>
 
-                        <!-- 送出按鈕 -->
-                        <button type="submit" id="submitBookingBtn"
-                            class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                            <i class="fa-solid fa-paper-plane"></i> 送出預約申請
+                        <button id="submitBookingBtn" type="submit"
+                            class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+                            </svg>
+                            <span>送出預約申請</span>
                         </button>
                     </form>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== 管理者後台視圖 ==================== -->
-        <section id="adminView" class="hidden space-y-6 fade-in">
-            <!-- 後台頂部資訊列 -->
-            <div class="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center text-indigo-300 text-xl">
-                        <i class="fa-solid fa-user-shield"></i>
+        <!-- ==================== 後台：管理者儀表板 ==================== -->
+        <section id="adminView" class="hidden space-y-6">
+            <!-- 後台頂部列 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 text-xs font-bold">管理者後台</span>
+                        <h2 class="text-xl font-bold text-slate-900">場地預約審核與排程管理</h2>
                     </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h2 class="text-xl font-bold">後台管理系統</h2>
-                            <span id="adminRoleBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-medium border border-indigo-400/30">管理員</span>
-                        </div>
-                        <p class="text-slate-400 text-xs mt-1">
-                            目前登入帳號：<span id="adminDisplayName" class="text-white font-semibold"></span>｜可審核匯入行事曆、編輯資料及新增假日特例預約
-                        </p>
-                    </div>
+                    <p id="adminWelcomeText" class="text-sm text-slate-500 mt-1">歡迎登入</p>
                 </div>
+
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <button id="manageAdminsBtn" onclick="openAdminAccountsModal()" class="hidden px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-users-gear"></i> 帳號管理
+                    <!-- 僅總管理者可見：帳號管理 -->
+                    <button id="openAdminAccountsBtn" type="button" onclick="openAdminAccountsModal()"
+                        class="hidden px-4 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 text-sm font-semibold transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <span>帳號管理</span>
                     </button>
-                    <button onclick="openAdminBookingModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-plus"></i> 新增預約 (含假日特例)
+
+                    <!-- 新增預約（含假日特例） -->
+                    <button type="button" onclick="openAdminBookingModal()"
+                        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>新增預約（含假日特例）</span>
                     </button>
-                    <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-semibold transition flex items-center gap-2">
-                        <i class="fa-solid fa-right-from-bracket"></i> 登出
+
+                    <!-- 登出 -->
+                    <button type="button" onclick="logoutAdmin()"
+                        class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                        登出後台
                     </button>
                 </div>
             </div>
 
-            <!-- 統計卡片 -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">待審核預約 (待電話確認)</p>
-                        <p id="statPending" class="text-3xl font-bold text-amber-600 mt-1">0</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-hourglass-half"></i>
-                    </div>
+            <!-- 數據統計卡片 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold text-slate-500">全部預約筆數</div>
+                    <div id="statTotal" class="text-2xl font-bold text-slate-900 mt-1">0</div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">已核准並匯入行事曆</p>
-                        <p id="statConfirmed" class="text-3xl font-bold text-emerald-600 mt-1">0</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-calendar-check"></i>
-                    </div>
+                <div class="bg-amber-50/70 rounded-2xl border border-amber-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold text-amber-700">待電話確認審核</div>
+                    <div id="statPending" class="text-2xl font-bold text-amber-700 mt-1">0</div>
                 </div>
-                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-500">總預約紀錄筆數</p>
-                        <p id="statTotal" class="text-3xl font-bold text-blue-600 mt-1">0</p>
-                    </div>
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-list-check"></i>
-                    </div>
+                <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold text-emerald-700">已核准匯入行事曆</div>
+                    <div id="statConfirmed" class="text-2xl font-bold text-emerald-700 mt-1">0</div>
+                </div>
+                <div class="bg-rose-50/70 rounded-2xl border border-rose-200 p-4 shadow-sm">
+                    <div class="text-xs font-semibold text-rose-700">假日特例排程</div>
+                    <div id="statHoliday" class="text-2xl font-bold text-rose-700 mt-1">0</div>
                 </div>
             </div>
 
-            <!-- 篩選與搜尋列 -->
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="adminFilterVenue" onchange="renderAdminTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                        <option value="all">所有場地</option>
-                        <option value="3f">3樓 視聽教室 (大會議室)</option>
-                        <option value="2f">2樓 領航教室 (會議室)</option>
-                        <option value="1f">1樓 思維室 (小會議室)</option>
-                    </select>
-                    <select id="adminFilterStatus" onchange="renderAdminTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                        <option value="all">所有狀態</option>
-                        <option value="pending">待審核</option>
-                        <option value="confirmed">已核准 (已匯入行事曆)</option>
-                    </select>
-                </div>
-                <div class="relative flex-grow md:max-w-xs">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                    <input type="text" id="adminSearchInput" oninput="renderAdminTable()" placeholder="搜尋單位、姓名或研習名稱..."
-                        class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                </div>
-            </div>
-
-            <!-- 預約管理清單 -->
+            <!-- 篩選列與預約清單表格 -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row gap-3">
+                    <input type="text" id="adminSearchInput" oninput="renderAdminTable()"
+                        placeholder="搜尋活動名稱、預約人姓名、單位或電話..."
+                        class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
+                    <select id="adminFilterVenue" onchange="renderAdminTable()"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="all">全部場地</option>
+                        <option value="3f">3樓 視聽教室</option>
+                        <option value="2f">2樓 領航教室</option>
+                        <option value="1f">1樓 思維室</option>
+                    </select>
+                    <select id="adminFilterStatus" onchange="renderAdminTable()"
+                        class="px-3.5 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="all">全部狀態</option>
+                        <option value="pending">待審核</option>
+                        <option value="confirmed">已核准</option>
+                    </select>
+                </div>
+
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
-                                <th class="py-3.5 px-4">狀態</th>
-                                <th class="py-3.5 px-4">場地 / 日期時段</th>
-                                <th class="py-3.5 px-4">研習 / 會議內容</th>
-                                <th class="py-3.5 px-4">預約單位與聯絡人</th>
-                                <th class="py-3.5 px-4 text-right">管理操作</th>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                                <th class="py-3 px-4">狀態</th>
+                                <th class="py-3 px-4">日期與時段</th>
+                                <th class="py-3 px-4">預約場地</th>
+                                <th class="py-3 px-4">活動名稱</th>
+                                <th class="py-3 px-4">預約單位／聯絡人</th>
+                                <th class="py-3 px-4 text-right">管理操作</th>
                             </tr>
                         </thead>
                         <tbody id="adminTableBody" class="divide-y divide-slate-100 text-sm">
-                            <!-- 由 JavaScript 動態渲染 -->
+                            <!-- 由 JavaScript 動態產生 -->
                         </tbody>
                     </table>
-                </div>
-                <div id="adminEmptyState" class="hidden py-12 text-center text-slate-400">
-                    <i class="fa-regular fa-folder-open text-4xl mb-2"></i>
-                    <p class="text-sm">查無符合條件的預約資料</p>
                 </div>
             </div>
         </section>
     </main>
 
     <!-- 頁尾 -->
-    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500">
-            <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
-                <p>© 2026 南風薈萃AI 創學中心場地預約系統</p>
-                <span id="userIdDisplay" class="text-[11px] text-slate-400 font-mono"></span>
-            </div>
-            <p>場地預約確認專線：謝老師 <span class="font-semibold text-slate-700">06-5922089#610</span></p>
+    <footer class="bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div>© 2026 南風薈萃AI 創學中心場地預約系統｜聯絡窗口：謝老師 (06-5922089#610)</div>
+            <div id="userIdDisplay" class="text-slate-400 font-mono">同步識別碼：連線初始化中</div>
         </div>
     </footer>
 
-    <!-- ==================== MODALS 區域 ==================== -->
-
-    <!-- 1. 預約送出成功與電話確認提醒 Modal -->
-    <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in">
-            <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-4">
-                <i class="fa-solid fa-phone-volume"></i>
+    <!-- ==================== 彈出視窗：預約送出成功提醒 ==================== -->
+    <div id="successModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
             </div>
             <h3 class="text-xl font-bold text-center text-slate-900">預約申請已送出！</h3>
-            <p class="text-xs text-center text-slate-500 mt-1">目前狀態為【待審核】，尚未正式匯入行事曆</p>
-
-            <div class="mt-4 bg-amber-50 border-2 border-amber-300 rounded-xl p-4 text-sm text-amber-900 space-y-2">
-                <p class="font-bold flex items-center gap-1.5 text-amber-800">
-                    <i class="fa-solid fa-circle-exclamation"></i> 重要確認步驟：
-                </p>
-                <p class="leading-relaxed">
-                    請務必撥打電話向 <strong>AI 創學中心 謝老師</strong> 確認您的預約內容：
-                </p>
-                <div class="bg-white rounded-lg py-2 px-3 text-center font-bold text-lg text-blue-700 border border-amber-200 tracking-wide">
-                    <i class="fa-solid fa-phone mr-1.5 text-sm"></i>06-5922089 #610
-                </div>
-                <p class="text-xs text-amber-800/90">
-                    ※ 經電話確認並由中心助理於後台點選「確認預約」後，系統才會將您的行程正式匯入公開行事曆。
+            <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 leading-relaxed">
+                <p class="font-bold text-amber-950 mb-1">重要提醒：尚須完成電話確認</p>
+                <p>
+                    請立即撥打電話向 <strong class="text-rose-700">AI 創學中心謝老師 (06-5922089#610)</strong> 確認借用事宜。待助理進入後台點選「確認預約」後，您的場次才會正式匯入公開行事曆。
                 </p>
             </div>
-
-            <div id="successSummary" class="mt-4 bg-slate-50 rounded-xl p-3.5 text-xs text-slate-600 space-y-1 border border-slate-200">
-                <!-- 動態填入預約摘要 -->
-            </div>
-
-            <button onclick="closeModal('successModal')" class="mt-5 w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition">
-                我知道了，將盡速致電確認
+            <div id="successSummary" class="mt-4 bg-slate-50 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5 border border-slate-200"></div>
+            <button type="button" onclick="closeModal('successModal')"
+                class="mt-5 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                我知道了，我會致電確認
             </button>
         </div>
     </div>
 
-    <!-- 2. 管理者登入 Modal -->
-    <div id="adminLoginModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in relative">
-            <button onclick="closeModal('adminLoginModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                    <i class="fa-solid fa-lock"></i>
-                </div>
-                <div>
-                    <h3 class="text-lg font-bold text-slate-900">後台管理者登入</h3>
-                    <p class="text-xs text-slate-500">請輸入授權之管理者帳號與密碼</p>
-                </div>
+    <!-- ==================== 彈出視窗：行事曆單日詳細資訊 ==================== -->
+    <div id="dayDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 id="dayDetailTitle" class="text-lg font-bold text-slate-900">2026-12-30 排程明細</h3>
+                <button type="button" onclick="closeModal('dayDetailModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
             </div>
+            <div id="dayDetailContent" class="mt-4 space-y-3 max-h-80 overflow-y-auto"></div>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" onclick="closeModal('dayDetailModal')"
+                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                    關閉
+                </button>
+            </div>
+        </div>
+    </div>
 
-            <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4">
+    <!-- ==================== 彈出視窗：後台管理者登入 ==================== -->
+    <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-slate-900">管理者後台登入</h3>
+                <button type="button" onclick="closeModal('adminLoginModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="adminLoginForm" class="space-y-4">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">管理者帳號</label>
-                    <input type="text" id="loginUsername" required placeholder="請輸入帳號"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <label for="adminUsername" class="block text-sm font-semibold text-slate-700 mb-1">管理者帳號</label>
+                    <input type="text" id="adminUsername" required autocomplete="username" placeholder="請輸入帳號"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">密碼</label>
-                    <input type="password" id="loginPassword" required placeholder="請輸入密碼"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <label for="adminPassword" class="block text-sm font-semibold text-slate-700 mb-1">管理者密碼</label>
+                    <input type="password" id="adminPassword" required autocomplete="current-password" placeholder="請輸入密碼"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
                 </div>
-                <p id="loginErrorMsg" class="text-xs text-rose-600 hidden flex items-center gap-1">
-                    <i class="fa-solid fa-circle-xmark"></i> 帳號或密碼錯誤，請重新輸入。
-                </p>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+                <p id="adminLoginError" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+                <button type="submit"
+                    class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
                     登入後台
                 </button>
             </form>
         </div>
     </div>
 
-    <!-- 3. 管理者新增 / 編輯預約 Modal (支援假日特例) -->
-    <div id="adminBookingModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in my-8 relative">
-            <button onclick="closeModal('adminBookingModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-            <h3 id="adminModalTitle" class="text-lg font-bold text-slate-900 mb-1">新增場地預約 (管理者權限)</h3>
-            <p class="text-xs text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5 mb-4 font-medium">
-                <i class="fa-solid fa-shield-halved"></i> 管理者權限：可自由安排週六、週日及國定假日之預約
-            </p>
-
-            <form id="adminBookingForm" onsubmit="handleAdminSaveBooking(event)" class="space-y-3.5">
+    <!-- ==================== 彈出視窗：後台新增／編輯預約 ==================== -->
+    <div id="adminBookingModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 id="adminBookingModalTitle" class="text-lg font-bold text-slate-900">新增預約（管理者權限）</h3>
+                <button type="button" onclick="closeModal('adminBookingModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="adminBookingForm" class="space-y-3.5">
                 <input type="hidden" id="editBookingId">
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">預約空間 *</label>
-                        <select id="adminBookVenue" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                            <option value="3f">3樓 視聽教室 (大會議室)</option>
-                            <option value="2f">2樓 領航教室 (會議室)</option>
-                            <option value="1f">1樓 思維室 (小會議室)</option>
+                        <label for="adminBookVenue" class="block text-xs font-semibold text-slate-700 mb-1">預約場地</label>
+                        <select id="adminBookVenue" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="3f">3樓 視聽教室 (100-315人)</option>
+                            <option value="2f">2樓 領航教室 (20-70人)</option>
+                            <option value="1f">1樓 思維室 (5-20人)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">審核狀態 *</label>
-                        <select id="adminBookStatus" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
-                            <option value="confirmed">已核准 (匯入公開行事曆)</option>
-                            <option value="pending">待審核 (未匯入)</option>
+                        <label for="adminBookStatus" class="block text-xs font-semibold text-slate-700 mb-1">審核狀態</label>
+                        <select id="adminBookStatus" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                            <option value="confirmed">已核准（直接匯入行事曆）</option>
+                            <option value="pending">待審核（尚未顯示於公開行事曆）</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">預約日期 (含假日) *</label>
+                        <label for="adminBookDate" class="block text-xs font-semibold text-slate-700 mb-1">預約日期（可排定假日）</label>
                         <input type="date" id="adminBookDate" required onchange="checkAdminHolidayHint()"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
-                        <p id="adminHolidayHint" class="text-[11px] text-indigo-600 mt-1 hidden font-medium"></p>
+                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">預約時段 *</label>
-                        <select id="adminBookSlot" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-blue-500 outline-none">
+                        <label for="adminBookSlot" class="block text-xs font-semibold text-slate-700 mb-1">預約時段</label>
+                        <select id="adminBookSlot" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
                             <option value="morning">上午 (08:00-12:00)</option>
                             <option value="afternoon">下午 (13:00-17:00)</option>
                             <option value="fullday">全天 (08:00-17:00)</option>
                         </select>
                     </div>
                 </div>
+                <p id="adminHolidayHint" class="hidden text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2"></p>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">研習 / 會議名稱 *</label>
-                    <input type="text" id="adminBookTitle" required placeholder="請輸入活動名稱"
-                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    <label for="adminBookTitle" class="block text-xs font-semibold text-slate-700 mb-1">活動／研習名稱</label>
+                    <input type="text" id="adminBookTitle" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">預約者姓名 *</label>
-                        <input type="text" id="adminBookName" required
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <label for="adminBookName" class="block text-xs font-semibold text-slate-700 mb-1">預約者姓名</label>
+                        <input type="text" id="adminBookName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">預約人單位 *</label>
-                        <input type="text" id="adminBookUnit" required
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <label for="adminBookUnit" class="block text-xs font-semibold text-slate-700 mb-1">預約人單位</label>
+                        <input type="text" id="adminBookUnit" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">連絡電話 *</label>
-                        <input type="tel" id="adminBookPhone" required
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <label for="adminBookPhone" class="block text-xs font-semibold text-slate-700 mb-1">聯絡電話</label>
+                        <input type="tel" id="adminBookPhone" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">聯絡電子郵件 *</label>
-                        <input type="email" id="adminBookEmail" required
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                        <label for="adminBookEmail" class="block text-xs font-semibold text-slate-700 mb-1">聯絡電子郵件</label>
+                        <input type="email" id="adminBookEmail" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                 </div>
 
-                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                    <button type="button" onclick="closeModal('adminBookingModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('adminBookingModal')"
+                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
                         取消
                     </button>
-                    <button type="submit" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition shadow-sm">
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
                         儲存資料
                     </button>
                 </div>
@@ -611,193 +589,143 @@
         </div>
     </div>
 
-    <!-- 3.5. 總管理者專用：後台帳號管理 Modal -->
-    <div id="adminAccountsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl fade-in my-8 relative">
-            <button onclick="closeModal('adminAccountsModal')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 p-1">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
-                    <i class="fa-solid fa-users-gear"></i>
-                </div>
+    <!-- ==================== 彈出視窗：後台帳號管理（僅總管理者） ==================== -->
+    <div id="adminAccountsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                 <div>
                     <h3 class="text-lg font-bold text-slate-900">後台帳號管理</h3>
-                    <p class="text-xs text-slate-500">總管理者專用：可新增或移除後台審核與管理人員帳號（即時同步至雲端）</p>
+                    <p class="text-xs text-slate-500">總管理者可新增或移除協作助理的後台登入帳號</p>
                 </div>
+                <button type="button" onclick="closeModal('adminAccountsModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
             </div>
 
-            <!-- 新增後台帳號表單 -->
-            <form id="addAdminAccountForm" onsubmit="handleAddAdminAccount(event)" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-3">
-                <h4 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-plus text-indigo-600"></i> 新增後台帳號
-                </h4>
+            <!-- 新增帳號表單 -->
+            <form id="addAdminAccountForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-3">
+                <div class="text-sm font-bold text-slate-800">新增後台管理者帳號</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">登入帳號 *</label>
-                        <input type="text" id="newAdminUsername" required placeholder="例如：assistant01"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">登入密碼 *</label>
-                        <input type="text" id="newAdminPassword" required placeholder="請設定密碼"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">顯示姓名 / 稱呼 *</label>
-                        <input type="text" id="newAdminName" required placeholder="例如：中心助理 A"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">角色職稱 *</label>
-                        <select id="newAdminRole" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none">
-                            <option value="審核助理">審核助理</option>
-                            <option value="場地管理員">場地管理員</option>
-                            <option value="主管帳號">主管帳號</option>
-                        </select>
-                    </div>
+                    <input type="text" id="newAdminUsername" required placeholder="登入帳號（英數）"
+                        class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <input type="text" id="newAdminPassword" required placeholder="登入密碼"
+                        class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <input type="text" id="newAdminName" required placeholder="顯示姓名（例如：謝老師）"
+                        class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                    <select id="newAdminRole" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+                        <option value="審核助理">審核助理</option>
+                        <option value="中心管理員">中心管理員</option>
+                    </select>
                 </div>
-                <div class="flex justify-end pt-1">
-                    <button type="submit" id="addAdminSubmitBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-plus"></i> 建立帳號
-                    </button>
-                </div>
+                <button id="addAdminSubmitBtn" type="submit"
+                    class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition">
+                    建立新帳號
+                </button>
             </form>
 
             <!-- 現有帳號清單 -->
             <div>
-                <h4 class="text-xs font-bold text-slate-700 mb-2 flex items-center justify-between">
-                    <span><i class="fa-solid fa-list-ul text-slate-400 mr-1"></i>目前後台帳號清單</span>
-                    <span id="adminAccountsCount" class="text-slate-500 font-normal">共 1 組</span>
-                </h4>
-                <div id="adminAccountsList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
-                    <!-- 由 JavaScript 動態渲染 -->
-                </div>
+                <div class="text-sm font-bold text-slate-800 mb-2">目前後台帳號清單</div>
+                <div id="adminAccountsList" class="space-y-2"></div>
             </div>
         </div>
     </div>
 
-    <!-- 4. 自訂刪除確認 Modal (取代原生 confirm) -->
-    <div id="confirmDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in text-center">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3">
-                <i class="fa-solid fa-trash-can"></i>
-            </div>
-            <h3 class="text-lg font-bold text-slate-900">確定要刪除此筆預約？</h3>
-            <p id="deleteConfirmText" class="text-xs text-slate-500 mt-1.5 mb-5">刪除後將無法復原，並會從行事曆中移除。</p>
-            <div class="flex gap-3">
-                <button onclick="closeModal('confirmDeleteModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+    <!-- ==================== 彈出視窗：刪除確認 ==================== -->
+    <div id="confirmDeleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <h3 class="text-lg font-bold text-slate-900">確認刪除</h3>
+            <p id="deleteConfirmText" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" onclick="closeModal('confirmDeleteModal')"
+                    class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
                     取消
                 </button>
-                <button id="confirmDeleteBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition shadow-sm">
+                <button id="confirmDeleteBtn" type="button"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold transition">
                     確認刪除
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- 全域 Toast 訊息通知容器 -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- 全域吐司通知容器 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- ==================== JAVASCRIPT 邏輯 (整合雲端即時同步) ==================== -->
+    <!-- ==================== 主程式邏輯（含 Firebase 雲端同步與本機容錯備援） ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        // ------------------------------------------------------------
-        // 1. 基礎設定與資料模型
-        // ------------------------------------------------------------
-
-        // 三大預約場地定義（依需求修正名稱與容納人數）
+        // ==================== 系統靜態設定 ====================
         const VENUES = [
             {
                 id: '3f',
                 name: '3樓 視聽教室',
                 subtitle: '大會議室',
                 capacity: '適合 100-315 人',
-                features: '大型投影幕、專業音響、演講講台',
-                icon: 'fa-chalkboard-user',
-                colorClass: 'from-blue-600 to-indigo-600'
+                color: 'indigo',
+                desc: '大型研習、專題講座與全區發表會專用空間'
             },
             {
                 id: '2f',
                 name: '2樓 領航教室',
                 subtitle: '會議室',
                 capacity: '適合 20-70 人',
-                features: '分組討論桌椅、互動白板、無線投影',
-                icon: 'fa-compass-drafting',
-                colorClass: 'from-teal-500 to-emerald-600'
+                color: 'blue',
+                desc: '中型工作坊、分組實作課程與跨校會議空間'
             },
             {
                 id: '1f',
                 name: '1樓 思維室',
                 subtitle: '小會議室',
                 capacity: '適合 5-20 人',
-                features: '會議長桌、視訊設備、玻璃白板',
-                icon: 'fa-lightbulb',
-                colorClass: 'from-violet-500 to-purple-600'
+                color: 'emerald',
+                desc: '小型專案討論、共備會議與交流諮詢空間'
             }
         ];
 
-        // 時段定義（新增全天選項）
         const SLOTS = {
-            morning: { label: '上午 (08:00-12:00)', short: '上午', start: '080000', end: '120000' },
-            afternoon: { label: '下午 (13:00-17:00)', short: '下午', start: '130000', end: '170000' },
-            fullday: { label: '全天 (08:00-17:00)', short: '全天', start: '080000', end: '170000' }
+            morning: { label: '上午 (08:00-12:00)', short: '上午', start: '080000', end: '120000', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' },
+            afternoon: { label: '下午 (13:00-17:00)', short: '下午', start: '130000', end: '170000', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+            fullday: { label: '全天 (08:00-17:00)', short: '全天', start: '080000', end: '170000', badgeClass: 'bg-purple-100 text-purple-800 border-purple-200' }
         };
 
-        // 判斷兩個時段是否衝突（全天與上午/下午/全天皆衝突）
-        function isSlotConflict(slotA, slotB) {
-            if (slotA === 'fullday' || slotB === 'fullday') return true;
-            return slotA === slotB;
-        }
-
-        // 內建總管理者帳號（具新增／管理其他後台帳號之最高權限）
-        const DEFAULT_SUPER_ADMIN = {
-            id: 'builtin_super_admin',
-            username: 'admin',
-            password: 'aicenter001',
-            name: '總管理者',
-            role: '總管理員',
-            isSuperAdmin: true,
-            isBuiltin: true
-        };
-
-        // 台灣國定假日清冊 (2026 - 2027)
+        // 2026-2027 台灣國定假日清冊（一般使用者不可線上預約）
         const NATIONAL_HOLIDAYS = {
-            // 2026 國定假日
-            '2026-01-01': '元旦',
-            '2026-02-15': '農曆春節',
-            '2026-02-16': '除夕',
+            '2026-01-01': '中華民國開國紀念日',
+            '2026-02-16': '農曆除夕',
             '2026-02-17': '春節初一',
             '2026-02-18': '春節初二',
             '2026-02-19': '春節初三',
-            '2026-02-20': '春節補假',
+            '2026-02-20': '春節連假',
             '2026-02-27': '和平紀念日補假',
             '2026-02-28': '和平紀念日',
             '2026-04-03': '兒童節補假',
             '2026-04-04': '兒童節',
-            '2026-04-05': '清明節',
+            '2026-04-05': '民族掃墓節',
             '2026-04-06': '清明節補假',
             '2026-05-01': '勞動節',
             '2026-06-19': '端午節',
             '2026-09-25': '中秋節',
+            '2026-09-28': '教師節',
             '2026-10-09': '國慶日補假',
             '2026-10-10': '國慶日',
-            // 2027 國定假日
-            '2027-01-01': '元旦',
-            '2027-02-05': '除夕',
+            '2026-10-25': '臺灣光復節',
+            '2026-12-25': '行憲紀念日',
+            '2027-01-01': '中華民國開國紀念日',
+            '2027-02-05': '農曆除夕',
             '2027-02-06': '春節初一',
             '2027-02-07': '春節初二',
             '2027-02-08': '春節初三',
-            '2027-02-09': '春節補假',
-            '2027-02-10': '春節補假',
+            '2027-02-09': '春節連假',
             '2027-02-28': '和平紀念日',
             '2027-03-01': '和平紀念日補假',
             '2027-04-04': '兒童節',
-            '2027-04-05': '清明節',
-            '2027-04-06': '兒童節補假',
+            '2027-04-05': '民族掃墓節',
             '2027-05-01': '勞動節',
             '2027-06-09': '端午節',
             '2027-09-15': '中秋節',
@@ -805,42 +733,130 @@
             '2027-10-11': '國慶日補假'
         };
 
-        // 應用程式狀態
+        // 總管理者內建帳號
+        const DEFAULT_SUPER_ADMIN = {
+            id: 'super_admin',
+            username: 'admin',
+            password: 'aicenter001',
+            name: '總管理者',
+            role: '系統總管理者',
+            isSuperAdmin: true
+        };
+
+        // ==================== 應用程式狀態 ====================
         let selectedVenueId = '3f';
-        let currentAdmin = null;
-        let currentCalendarDate = new Date(); // 預設顯示當前月份
-        let pendingDeleteId = null;
-        let pendingDeleteType = 'booking'; // 'booking' | 'admin'
+        let currentYear = new Date().getFullYear();
+        let currentMonth = new Date().getMonth(); // 0-11
         let bookings = [];
         let cloudAdminAccounts = [];
+        let currentAdmin = null;
+        let pendingDeleteId = null;
+        let pendingDeleteType = 'booking';
 
-        // 雲端資料庫狀態
+        // 雲端資料庫連線狀態
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        let firebaseConfig = null;
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+            }
+        } catch (e) {
+            console.warn('解析雲端設定失敗：', e);
+            firebaseConfig = null;
+        }
         let db = null;
         let auth = null;
         let currentUser = null;
         let bookingsColRef = null;
         let adminsColRef = null;
         let isCloudReady = false;
+        let cloudInitPromise = null;
 
-        // 取得所有可用後台帳號（內建總管理者 + 雲端新增帳號）
-        function getAllAdminAccounts() {
-            return [DEFAULT_SUPER_ADMIN, ...cloudAdminAccounts];
+        // ==================== 工具函式 ====================
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
-        // 產生以今天為基準的範例日期工具
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
         function getRelativeWeekday(offsetDays) {
             const d = new Date();
             d.setDate(d.getDate() + offsetDays);
-            // 避開週末與國定假日
             while (d.getDay() === 0 || d.getDay() === 6 || NATIONAL_HOLIDAYS[formatDateStr(d)]) {
                 d.setDate(d.getDate() + 1);
             }
             return formatDateStr(d);
         }
 
-        // 更新頂部雲端同步狀態燈號
+        function getVenueById(id) {
+            return VENUES.find(v => v.id === id) || VENUES[0];
+        }
+
+        function getAllAdminAccounts() {
+            return [DEFAULT_SUPER_ADMIN, ...cloudAdminAccounts];
+        }
+
+        function getHolidayInfo(dateStr) {
+            if (!dateStr) return { isRestricted: false, reason: '' };
+            const parts = dateStr.split('-').map(Number);
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            const day = d.getDay();
+            if (NATIONAL_HOLIDAYS[dateStr]) {
+                return { isRestricted: true, reason: `國定假日：${NATIONAL_HOLIDAYS[dateStr]}` };
+            }
+            if (day === 0 || day === 6) {
+                return { isRestricted: true, reason: day === 0 ? '週日不開放一般預約' : '週六不開放一般預約' };
+            }
+            return { isRestricted: false, reason: '' };
+        }
+
+        function isSlotConflict(slotA, slotB) {
+            if (slotA === 'fullday' || slotB === 'fullday') return true;
+            return slotA === slotB;
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            toast.className = `${styles[type] || styles.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium pointer-events-auto transition-all duration-300`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
         function setSyncBadge(status, text) {
             const badge = document.getElementById('cloudSyncBadge');
             const dot = document.getElementById('cloudSyncDot');
@@ -850,19 +866,34 @@
             if (status === 'connected') {
                 badge.className = 'hidden sm:flex items-center gap-1.5 bg-emerald-50 text-emerald-700 px-3 py-1.5 rounded-full text-xs font-medium border border-emerald-200 transition-colors';
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-            } else if (status === 'error') {
-                badge.className = 'hidden sm:flex items-center gap-1.5 bg-rose-50 text-rose-700 px-3 py-1.5 rounded-full text-xs font-medium border border-rose-200 transition-colors';
-                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+            } else if (status === 'fallback') {
+                badge.className = 'hidden sm:flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1.5 rounded-full text-xs font-medium border border-amber-200 transition-colors';
+                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
             } else {
                 badge.className = 'hidden sm:flex items-center gap-1.5 bg-slate-100 text-slate-600 px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 transition-colors';
                 dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
             }
         }
 
-        // 初始化雲端連線與即時監聽（先驗證身分再讀取資料）
+        function refreshAllViews() {
+            renderVenueCards();
+            renderCalendar();
+            validateSelectedDateAndSlots();
+            if (currentAdmin && !document.getElementById('adminView').classList.contains('hidden')) {
+                renderAdminDashboard();
+            }
+            const accModal = document.getElementById('adminAccountsModal');
+            if (accModal && !accModal.classList.contains('hidden')) {
+                renderAdminAccountsList();
+            }
+        }
+
+        // ==================== 雲端即時同步初始化 ====================
         async function initCloudSync() {
-            if (!firebaseConfig) {
-                setSyncBadge('error', '離線展示模式');
+            if (!firebaseConfig || !firebaseConfig.apiKey) {
+                setSyncBadge('fallback', '本機測試模式');
+                const userIdEl = document.getElementById('userIdDisplay');
+                if (userIdEl) userIdEl.textContent = '模式：本機暫存測試';
                 return;
             }
 
@@ -872,25 +903,31 @@
                 db = getFirestore(app);
                 auth = getAuth(app);
 
-                // 優先使用環境提供的自訂驗證憑證，否則使用匿名登入
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
-                    currentUser = cred.user;
+                    try {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUser = cred.user;
+                    } catch (tokenErr) {
+                        console.warn('自訂憑證登入失敗，改用匿名登入：', tokenErr);
+                        const cred = await signInAnonymously(auth);
+                        currentUser = cred.user;
+                    }
                 } else {
                     const cred = await signInAnonymously(auth);
                     currentUser = cred.user;
                 }
 
-                if (!currentUser) return;
-
-                const userIdEl = document.getElementById('userIdDisplay');
-                if (userIdEl) {
-                    userIdEl.textContent = `同步識別碼：${currentUser.uid}`;
+                if (!currentUser) {
+                    setSyncBadge('fallback', '本機測試模式');
+                    return;
                 }
 
-                // 使用公開共用資料路徑，支援所有使用者與跨裝置即時同步
+                const userIdEl = document.getElementById('userIdDisplay');
+                if (userIdEl) userIdEl.textContent = `同步識別碼：${currentUser.uid}`;
+
                 bookingsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
                 adminsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'admin_accounts');
+                isCloudReady = true;
 
                 onSnapshot(
                     bookingsColRef,
@@ -899,28 +936,19 @@
                         snapshot.forEach((docSnap) => {
                             list.push({ id: docSnap.id, ...docSnap.data() });
                         });
-                        // 於記憶體中依建立時間新到舊排序
                         list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
                         bookings = list;
                         isCloudReady = true;
                         setSyncBadge('connected', '雲端即時同步中');
-
-                        // 即時刷新所有畫面
-                        renderVenueCards();
-                        renderCalendar();
-                        validateSelectedDateAndSlots();
-                        if (currentAdmin && !document.getElementById('adminView').classList.contains('hidden')) {
-                            renderAdminDashboard();
-                        }
+                        refreshAllViews();
                     },
                     (error) => {
-                        console.error('雲端監聽發生錯誤：', error);
-                        setSyncBadge('error', '雲端同步異常');
-                        showToast('雲端資料同步發生異常，請重新整理頁面。', 'error');
+                        console.error('雲端監聽失敗：', error);
+                        isCloudReady = false;
+                        setSyncBadge('fallback', '本機測試模式');
                     }
                 );
 
-                // 即時監聽雲端後台帳號清單
                 onSnapshot(
                     adminsColRef,
                     (snapshot) => {
@@ -930,96 +958,77 @@
                         });
                         list.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
                         cloudAdminAccounts = list;
-
-                        // 若帳號管理視窗開啟中則即時更新清單
                         const modal = document.getElementById('adminAccountsModal');
                         if (modal && !modal.classList.contains('hidden')) {
                             renderAdminAccountsList();
                         }
                     },
                     (error) => {
-                        console.error('後台帳號清單監聽發生錯誤：', error);
+                        console.error('帳號清單監聽失敗：', error);
                     }
                 );
             } catch (err) {
                 console.error('初始化雲端資料庫失敗：', err);
-                setSyncBadge('error', '雲端連線失敗');
-                showToast('無法連線至雲端資料庫，請稍後再試。', 'error');
+                isCloudReady = false;
+                setSyncBadge('fallback', '本機測試模式');
             }
         }
 
-        // ------------------------------------------------------------
-        // 2. 日期與假日輔助函式
-        // ------------------------------------------------------------
+        // ==================== 前台介面渲染 ====================
+        function switchView(view) {
+            const publicView = document.getElementById('publicView');
+            const adminView = document.getElementById('adminView');
+            const navPublicBtn = document.getElementById('navPublicBtn');
+            const navAdminBtn = document.getElementById('navAdminBtn');
 
-        function formatDateStr(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function parseLocalDate(dateStr) {
-            const [y, m, d] = dateStr.split('-').map(Number);
-            return new Date(y, m - 1, d);
-        }
-
-        // 判斷是否為週末或國定假日
-        function getHolidayInfo(dateStr) {
-            if (!dateStr) return null;
-            if (NATIONAL_HOLIDAYS[dateStr]) {
-                return { isRestricted: true, reason: `國定假日 (${NATIONAL_HOLIDAYS[dateStr]})`, label: NATIONAL_HOLIDAYS[dateStr] };
+            if (view === 'admin') {
+                publicView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                navAdminBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition flex items-center gap-1.5';
+                navPublicBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+                renderAdminDashboard();
+            } else {
+                adminView.classList.add('hidden');
+                publicView.classList.remove('hidden');
+                navPublicBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-sm hover:bg-indigo-700 transition';
+                navAdminBtn.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center gap-1.5';
+                renderCalendar();
             }
-            const d = parseLocalDate(dateStr);
-            const day = d.getDay();
-            if (day === 0) return { isRestricted: true, reason: '週日不開放一般預約', label: '週日' };
-            if (day === 6) return { isRestricted: true, reason: '週六不開放一般預約', label: '週六' };
-            return { isRestricted: false, reason: '', label: '' };
         }
-
-        function getVenueById(id) {
-            return VENUES.find(v => v.id === id) || VENUES[0];
-        }
-
-        // ------------------------------------------------------------
-        // 3. 公開視圖渲染：場地卡片與行事曆
-        // ------------------------------------------------------------
 
         function renderVenueCards() {
             const container = document.getElementById('venueCardsContainer');
-            container.innerHTML = VENUES.map(venue => {
-                const isSelected = venue.id === selectedVenueId;
-                const confirmedCount = bookings.filter(b => b.venueId === venue.id && b.status === 'confirmed').length;
+            if (!container) return;
+
+            container.innerHTML = VENUES.map(v => {
+                const isSelected = v.id === selectedVenueId;
+                const confirmedCount = bookings.filter(b => b.venueId === v.id && b.status === 'confirmed').length;
                 return `
-                    <div onclick="selectVenue('${venue.id}')"
-                        class="cursor-pointer rounded-2xl p-5 border-2 transition-all relative overflow-hidden ${
+                    <button type="button" onclick="selectVenue('${v.id}')"
+                        class="text-left p-4 sm:p-5 rounded-2xl border-2 transition-all ${
                             isSelected
-                                ? 'border-blue-600 bg-white shadow-md ring-4 ring-blue-600/10'
-                                : 'border-slate-200 bg-white hover:border-blue-300 hover:shadow-sm'
+                                ? 'border-indigo-600 bg-indigo-50/50 shadow-md ring-2 ring-indigo-100'
+                                : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-sm'
                         }">
-                        <div class="flex items-start justify-between gap-3">
-                            <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${venue.colorClass} text-white flex items-center justify-center text-lg shadow-sm shrink-0">
-                                <i class="fa-solid ${venue.icon}"></i>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-xs font-bold ${isSelected ? 'text-indigo-600' : 'text-slate-500'}">${v.subtitle}</div>
+                                <h3 class="text-lg font-bold text-slate-900 mt-0.5">${v.name}</h3>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                                isSelected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                                isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
                             }">
-                                ${isSelected ? '目前檢視中' : '點擊切換'}
+                                ${v.capacity}
                             </span>
                         </div>
-                        <div class="mt-3.5">
-                            <div class="flex items-baseline gap-2">
-                                <h4 class="text-base font-bold text-slate-900">${venue.name}</h4>
-                                <span class="text-xs font-semibold text-blue-600">(${venue.subtitle})</span>
-                            </div>
-                            <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-users mr-1 text-slate-400"></i>${venue.capacity}</p>
-                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-microchip mr-1 text-slate-400"></i>${venue.features}</p>
+                        <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">${v.desc}</p>
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-slate-500">已核准排程：${confirmedCount} 場</span>
+                            <span class="font-semibold ${isSelected ? 'text-indigo-700' : 'text-slate-400'}">
+                                ${isSelected ? '目前檢視中' : '點此切換'}
+                            </span>
                         </div>
-                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                            <span>已排定活動：<strong>${confirmedCount}</strong> 場</span>
-                            <span class="text-blue-600 font-semibold">查看行事曆 <i class="fa-solid fa-arrow-right ml-0.5"></i></span>
-                        </div>
-                    </div>
+                    </button>
                 `;
             }).join('');
         }
@@ -1027,184 +1036,158 @@
         function selectVenue(venueId) {
             selectedVenueId = venueId;
             const venue = getVenueById(venueId);
-            document.getElementById('calendarVenueTitle').textContent = `${venue.name} (${venue.subtitle})`;
-            document.getElementById('formVenueBadge').textContent = `${venue.name} (${venue.subtitle})`;
-            document.getElementById('dayDetailPanel').classList.add('hidden');
+            document.getElementById('calendarVenueTitle').textContent = venue.name;
+            document.getElementById('formSelectedVenueBadge').textContent = `${venue.name}｜${venue.capacity}`;
             renderVenueCards();
             renderCalendar();
             validateSelectedDateAndSlots();
         }
 
         function renderCalendar() {
-            const year = currentCalendarDate.getFullYear();
-            const month = currentCalendarDate.getMonth(); // 0-11
-            document.getElementById('currentMonthLabel').textContent = `${year}年 ${month + 1}月`;
-
-            const firstDayOfMonth = new Date(year, month, 1);
-            const lastDayOfMonth = new Date(year, month + 1, 0);
-            const startDayOfWeek = firstDayOfMonth.getDay(); // 0 (Sun) - 6 (Sat)
-            const totalDays = lastDayOfMonth.getDate();
-            const todayStr = formatDateStr(new Date());
-
             const grid = document.getElementById('calendarGrid');
-            let html = '';
+            const monthLabel = document.getElementById('calendarMonthLabel');
+            if (!grid || !monthLabel) return;
 
-            // 補齊月初空白格
-            for (let i = 0; i < startDayOfWeek; i++) {
-                html += `<div class="calendar-day bg-slate-50/70 p-1.5"></div>`;
+            monthLabel.textContent = `${currentYear}年 ${currentMonth + 1}月`;
+
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const todayStr = formatDateStr(new Date());
+            const selectedDateStr = document.getElementById('bookDate')?.value || '';
+
+            let html = '';
+            for (let i = 0; i < firstDay; i++) {
+                html += `<div class="calendar-cell bg-slate-50/50"></div>`;
             }
 
-            // 渲染每一天
-            for (let day = 1; day <= totalDays; day++) {
-                const dateObj = new Date(year, month, day);
-                const dateStr = formatDateStr(dateObj);
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const holiday = getHolidayInfo(dateStr);
                 const isToday = dateStr === todayStr;
+                const isSelected = dateStr === selectedDateStr;
 
-                // 取得該場地、該日期的所有預約
-                const dayBookings = bookings.filter(b => b.venueId === selectedVenueId && b.date === dateStr);
-                const confirmedBookings = dayBookings.filter(b => b.status === 'confirmed');
-                const pendingBookings = dayBookings.filter(b => b.status === 'pending');
+                const dayBookings = bookings.filter(b =>
+                    b.venueId === selectedVenueId &&
+                    b.date === dateStr &&
+                    b.status === 'confirmed'
+                );
 
-                const bgClass = holiday.isRestricted
-                    ? 'bg-rose-50/50 hover:bg-rose-50'
-                    : 'bg-white hover:bg-blue-50/50 cursor-pointer';
+                const cellBg = holiday.isRestricted
+                    ? 'bg-rose-50/60'
+                    : (isSelected ? 'bg-indigo-50/80 ring-2 ring-inset ring-indigo-500' : 'bg-white hover:bg-slate-50');
+
+                const eventsHtml = dayBookings.map(b => {
+                    const slotInfo = SLOTS[b.slot] || SLOTS.morning;
+                    return `
+                        <div class="text-[11px] px-1.5 py-0.5 rounded border truncate font-medium ${slotInfo.badgeClass}" title="${escapeHtml(slotInfo.short + ' ' + b.title)}">
+                            ${slotInfo.short} ${escapeHtml(b.title)}
+                        </div>
+                    `;
+                }).join('');
+
+                const holidayBadge = NATIONAL_HOLIDAYS[dateStr]
+                    ? `<div class="text-[10px] text-rose-600 font-semibold truncate">${NATIONAL_HOLIDAYS[dateStr]}</div>`
+                    : '';
 
                 html += `
-                    <div onclick="handleCalendarDayClick('${dateStr}')" class="calendar-day ${bgClass} p-1.5 flex flex-col justify-between relative group">
-                        <div class="flex items-start justify-between gap-1">
+                    <div onclick="handleCalendarDateClick('${dateStr}')"
+                        class="calendar-cell p-1.5 sm:p-2 cursor-pointer transition flex flex-col gap-1 ${cellBg}">
+                        <div class="flex items-center justify-between">
                             <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${
                                 isToday
-                                    ? 'bg-blue-600 text-white shadow-sm'
-                                    : holiday.isRestricted ? 'text-rose-500' : 'text-slate-700'
+                                    ? 'bg-indigo-600 text-white'
+                                    : (holiday.isRestricted ? 'text-rose-600' : 'text-slate-700')
                             }">${day}</span>
-                            ${NATIONAL_HOLIDAYS[dateStr]
-                                ? `<span class="text-[10px] font-medium text-rose-600 bg-rose-100 px-1 py-0.5 rounded truncate max-w-[60px]" title="${NATIONAL_HOLIDAYS[dateStr]}">${NATIONAL_HOLIDAYS[dateStr]}</span>`
-                                : ''}
+                            ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${dayBookings.length}場</span>` : ''}
                         </div>
-
-                        <div class="mt-1 space-y-1 overflow-hidden">
-                            ${confirmedBookings.map(b => `
-                                <div class="text-[10px] leading-tight px-1.5 py-1 rounded ${b.slot === 'fullday' ? 'bg-indigo-600' : 'bg-blue-600'} text-white font-medium truncate shadow-xs" title="[已核准] ${(SLOTS[b.slot] || SLOTS.morning).short} ${b.title} (${b.unit})">
-                                    <span class="opacity-85">${(SLOTS[b.slot] || SLOTS.morning).short}</span> ${escapeHtml(b.title)}
-                                </div>
-                            `).join('')}
-                            ${pendingBookings.map(b => `
-                                <div class="text-[10px] leading-tight px-1.5 py-1 rounded bg-amber-100 text-amber-800 border border-amber-300 font-medium truncate" title="[審核中] ${(SLOTS[b.slot] || SLOTS.morning).short} ${b.title}">
-                                    <span class="font-bold">${(SLOTS[b.slot] || SLOTS.morning).short}</span> 審核中
-                                </div>
-                            `).join('')}
-                            ${holiday.isRestricted && dayBookings.length === 0
-                                ? `<div class="text-[10px] text-rose-400/80 text-center pt-1 hidden sm:block">不開放</div>`
-                                : ''}
-                        </div>
+                        ${holidayBadge}
+                        <div class="space-y-1 overflow-hidden">${eventsHtml}</div>
                     </div>
                 `;
-            }
-
-            // 補齊月底空白格
-            const totalCells = startDayOfWeek + totalDays;
-            const remaining = (7 - (totalCells % 7)) % 7;
-            for (let i = 0; i < remaining; i++) {
-                html += `<div class="calendar-day bg-slate-50/70 p-1.5"></div>`;
             }
 
             grid.innerHTML = html;
         }
 
+        function handleCalendarDateClick(dateStr) {
+            const holiday = getHolidayInfo(dateStr);
+            const dayBookings = bookings.filter(b =>
+                b.venueId === selectedVenueId &&
+                b.date === dateStr &&
+                b.status === 'confirmed'
+            );
+
+            // 若非假日則帶入右側預約表單
+            if (!holiday.isRestricted) {
+                document.getElementById('bookDate').value = dateStr;
+                validateSelectedDateAndSlots();
+                renderCalendar();
+            }
+
+            // 若該日已有排程或是國定假日，同時開啟明細檢視
+            if (dayBookings.length > 0 || holiday.isRestricted) {
+                const venue = getVenueById(selectedVenueId);
+                document.getElementById('dayDetailTitle').textContent = `${dateStr}｜${venue.name}`;
+                let content = '';
+                if (holiday.isRestricted) {
+                    content += `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">${holiday.reason}（僅管理者後台可排定假日場次）</div>`;
+                }
+                if (dayBookings.length === 0) {
+                    content += `<div class="text-sm text-slate-500 py-4 text-center">當日尚無已核准之排程</div>`;
+                } else {
+                    content += dayBookings.map(b => {
+                        const s = SLOTS[b.slot] || SLOTS.morning;
+                        return `
+                            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-1">
+                                <span class="inline-block px-2 py-0.5 rounded-md text-xs font-bold border ${s.badgeClass}">${s.label}</span>
+                                <div class="font-bold text-slate-900 text-sm">${escapeHtml(b.title)}</div>
+                                <div class="text-xs text-slate-600">借用單位：${escapeHtml(b.unit)}（${escapeHtml(b.name)}）</div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+                document.getElementById('dayDetailContent').innerHTML = content;
+                openModal('dayDetailModal');
+            }
+        }
+
         function changeMonth(delta) {
-            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+            currentMonth += delta;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            } else if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
             renderCalendar();
         }
 
         function goToToday() {
-            currentCalendarDate = new Date();
+            const now = new Date();
+            currentYear = now.getFullYear();
+            currentMonth = now.getMonth();
             renderCalendar();
         }
 
-        // 點擊行事曆上的某一天
-        function handleCalendarDayClick(dateStr) {
-            const holiday = getHolidayInfo(dateStr);
-            const venue = getVenueById(selectedVenueId);
-            const dayBookings = bookings.filter(b => b.venueId === selectedVenueId && b.date === dateStr);
-
-            // 顯示當日詳情面板
-            const panel = document.getElementById('dayDetailPanel');
-            const titleEl = document.getElementById('dayDetailTitle');
-            const contentEl = document.getElementById('dayDetailContent');
-
-            titleEl.textContent = `${dateStr}｜${venue.name} 排程詳情 ${holiday.label ? `(${holiday.label})` : ''}`;
-
-            if (dayBookings.length === 0) {
-                contentEl.innerHTML = holiday.isRestricted
-                    ? `<p class="text-rose-600 font-medium"><i class="fa-solid fa-ban mr-1"></i>本日為${holiday.reason}（僅限後台管理者新增專案預約）。</p>`
-                    : `<p class="text-emerald-700 font-medium"><i class="fa-regular fa-circle-check mr-1"></i>本日上午與下午時段皆可申請，已自動為您帶入右側預約表單！</p>`;
-            } else {
-                contentEl.innerHTML = dayBookings.map(b => `
-                    <div class="p-2.5 rounded-xl bg-white border ${b.status === 'confirmed' ? 'border-blue-200' : 'border-amber-200'} flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-                        <div>
-                            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-bold mr-1.5 ${
-                                b.status === 'confirmed' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-800'
-                            }">${b.status === 'confirmed' ? '已核准' : '待電話確認'}</span>
-                            <span class="font-bold text-slate-800">${SLOTS[b.slot].label}</span>
-                            <div class="text-slate-700 font-medium mt-0.5">${escapeHtml(b.title)}</div>
-                            <div class="text-slate-500 text-[11px]">預約單位：${escapeHtml(b.unit)}</div>
-                        </div>
-                    </div>
-                `).join('');
-            }
-            panel.classList.remove('hidden');
-
-            // 若為平日，自動填入右側預約日期
-            if (!holiday.isRestricted) {
-                document.getElementById('bookDate').value = dateStr;
-                validateSelectedDateAndSlots();
-            } else {
-                showToast(`${dateStr} 為${holiday.reason}`, 'warning');
-            }
-        }
-
-        // ------------------------------------------------------------
-        // 4. 公開預約表單驗證與送出 (支援複選與全天)
-        // ------------------------------------------------------------
-
+        // ==================== 表單日期與複選時段驗證 ====================
         function validateSelectedDateAndSlots() {
-            const dateInput = document.getElementById('bookDate');
-            const dateStr = dateInput.value;
-            const msgEl = document.getElementById('dateRestrictionMsg');
-            const submitBtn = document.getElementById('submitBookingBtn');
-
-            const morningCb = document.querySelector('input[name="bookSlot"][value="morning"]');
-            const afternoonCb = document.querySelector('input[name="bookSlot"][value="afternoon"]');
+            const dateStr = document.getElementById('bookDate').value;
+            const hintEl = document.getElementById('dateRestrictionHint');
+            const morningCb = document.getElementById('slotMorningCheckbox');
+            const afternoonCb = document.getElementById('slotAfternoonCheckbox');
             const fulldayCb = document.getElementById('slotFulldayCheckbox');
             const morningStatus = document.getElementById('slotMorningStatus');
             const afternoonStatus = document.getElementById('slotAfternoonStatus');
             const fulldayStatus = document.getElementById('slotFulldayStatus');
+            const submitBtn = document.getElementById('submitBookingBtn');
 
-            // 重置狀態
-            msgEl.classList.add('hidden');
-            submitBtn.disabled = false;
-            morningCb.disabled = false;
-            afternoonCb.disabled = false;
-            fulldayCb.disabled = false;
-            morningStatus.textContent = '可申請';
-            morningStatus.className = 'text-[11px] font-medium mt-1.5 text-emerald-600';
-            afternoonStatus.textContent = '可申請';
-            afternoonStatus.className = 'text-[11px] font-medium mt-1.5 text-emerald-600';
-            fulldayStatus.textContent = '可申請';
-            fulldayStatus.className = 'text-[11px] font-medium text-emerald-600';
+            if (!dateStr) return;
 
-            if (!dateStr) {
-                updateSlotCardStyles();
-                return;
-            }
-
-            // 檢查假日與週末限制
             const holiday = getHolidayInfo(dateStr);
             if (holiday.isRestricted) {
-                msgEl.querySelector('span').textContent = `${dateStr} 為${holiday.reason}，請選擇週一至週五之非國定假日。`;
-                msgEl.classList.remove('hidden');
-                submitBtn.disabled = true;
+                hintEl.textContent = `${holiday.reason}。週六、週日與國定假日不開放線上預約，請改選平日。`;
+                hintEl.classList.remove('hidden');
                 morningCb.disabled = true;
                 afternoonCb.disabled = true;
                 fulldayCb.disabled = true;
@@ -1212,118 +1195,62 @@
                 afternoonCb.checked = false;
                 fulldayCb.checked = false;
                 morningStatus.textContent = '假日不開放';
-                morningStatus.className = 'text-[11px] font-medium mt-1.5 text-rose-500';
+                morningStatus.className = 'text-[11px] font-medium mt-1 text-rose-500';
                 afternoonStatus.textContent = '假日不開放';
-                afternoonStatus.className = 'text-[11px] font-medium mt-1.5 text-rose-500';
+                afternoonStatus.className = 'text-[11px] font-medium mt-1 text-rose-500';
                 fulldayStatus.textContent = '假日不開放';
-                fulldayStatus.className = 'text-[11px] font-medium text-rose-500';
-                updateSlotCardStyles();
+                submitBtn.disabled = true;
                 return;
             }
 
-            // 檢查該場地該日期的時段是否已被核准佔用（含全天衝突判斷）
-            const morningTaken = bookings.find(b => b.venueId === selectedVenueId && b.date === dateStr && b.status === 'confirmed' && isSlotConflict(b.slot, 'morning'));
-            const afternoonTaken = bookings.find(b => b.venueId === selectedVenueId && b.date === dateStr && b.status === 'confirmed' && isSlotConflict(b.slot, 'afternoon'));
+            hintEl.classList.add('hidden');
+            submitBtn.disabled = false;
 
-            if (morningTaken) {
-                morningCb.disabled = true;
-                morningCb.checked = false;
-                morningStatus.textContent = '已被預約';
-                morningStatus.className = 'text-[11px] font-bold mt-1.5 text-rose-500';
-            }
-            if (afternoonTaken) {
-                afternoonCb.disabled = true;
-                afternoonCb.checked = false;
-                afternoonStatus.textContent = '已被預約';
-                afternoonStatus.className = 'text-[11px] font-bold mt-1.5 text-rose-500';
-            }
+            const confirmedOnDate = bookings.filter(b =>
+                b.venueId === selectedVenueId &&
+                b.date === dateStr &&
+                b.status === 'confirmed'
+            );
 
-            // 若上午或下午任一時段已被預約，則無法選擇全天
-            if (morningTaken || afternoonTaken) {
-                fulldayCb.disabled = true;
-                fulldayCb.checked = false;
-                fulldayStatus.textContent = '部分時段已滿';
-                fulldayStatus.className = 'text-[11px] font-bold text-rose-500';
-            } else {
-                fulldayCb.checked = morningCb.checked && afternoonCb.checked;
-            }
+            const morningTaken = confirmedOnDate.some(b => isSlotConflict(b.slot, 'morning'));
+            const afternoonTaken = confirmedOnDate.some(b => isSlotConflict(b.slot, 'afternoon'));
+
+            morningCb.disabled = morningTaken;
+            if (morningTaken) morningCb.checked = false;
+            morningStatus.textContent = morningTaken ? '已被預約' : '可預約';
+            morningStatus.className = `text-[11px] font-medium mt-1 ${morningTaken ? 'text-rose-500' : 'text-emerald-600'}`;
+
+            afternoonCb.disabled = afternoonTaken;
+            if (afternoonTaken) afternoonCb.checked = false;
+            afternoonStatus.textContent = afternoonTaken ? '已被預約' : '可預約';
+            afternoonStatus.className = `text-[11px] font-medium mt-1 ${afternoonTaken ? 'text-rose-500' : 'text-emerald-600'}`;
+
+            const fulldayAvailable = !morningTaken && !afternoonTaken;
+            fulldayCb.disabled = !fulldayAvailable;
+            if (!fulldayAvailable) fulldayCb.checked = false;
+            fulldayStatus.textContent = fulldayAvailable ? '可選' : '無法全天';
+            fulldayStatus.className = `text-[11px] font-semibold ${fulldayAvailable ? 'text-indigo-600' : 'text-slate-400'}`;
 
             if (morningTaken && afternoonTaken) {
-                msgEl.querySelector('span').textContent = '本日該場地上下午皆已排滿，請改選其他日期或場地。';
-                msgEl.classList.remove('hidden');
                 submitBtn.disabled = true;
-                fulldayStatus.textContent = '全日已滿';
             }
-
-            updateSlotCardStyles();
         }
 
-        function handleIndividualSlotChange() {
-            const morningCb = document.querySelector('input[name="bookSlot"][value="morning"]');
-            const afternoonCb = document.querySelector('input[name="bookSlot"][value="afternoon"]');
+        function syncFulldayCheckbox() {
+            const morningCb = document.getElementById('slotMorningCheckbox');
+            const afternoonCb = document.getElementById('slotAfternoonCheckbox');
             const fulldayCb = document.getElementById('slotFulldayCheckbox');
-            if (!fulldayCb.disabled) {
-                fulldayCb.checked = morningCb.checked && afternoonCb.checked;
-            }
-            updateSlotCardStyles();
+            fulldayCb.checked = !fulldayCb.disabled && morningCb.checked && afternoonCb.checked;
         }
 
-        function handleFulldayToggle() {
-            const morningCb = document.querySelector('input[name="bookSlot"][value="morning"]');
-            const afternoonCb = document.querySelector('input[name="bookSlot"][value="afternoon"]');
-            const fulldayCb = document.getElementById('slotFulldayCheckbox');
-            if (fulldayCb.disabled) return;
-            morningCb.checked = fulldayCb.checked;
-            afternoonCb.checked = fulldayCb.checked;
-            updateSlotCardStyles();
-        }
-
-        function updateSlotCardStyles() {
-            const items = [
-                {
-                    input: document.querySelector('input[name="bookSlot"][value="morning"]'),
-                    label: document.getElementById('slotMorningLabel'),
-                    icon: document.getElementById('slotMorningCheckIcon'),
-                    baseLayout: 'relative flex flex-col p-3 rounded-xl border-2'
-                },
-                {
-                    input: document.querySelector('input[name="bookSlot"][value="afternoon"]'),
-                    label: document.getElementById('slotAfternoonLabel'),
-                    icon: document.getElementById('slotAfternoonCheckIcon'),
-                    baseLayout: 'relative flex flex-col p-3 rounded-xl border-2'
-                },
-                {
-                    input: document.getElementById('slotFulldayCheckbox'),
-                    label: document.getElementById('slotFulldayLabel'),
-                    icon: document.getElementById('slotFulldayCheckIcon'),
-                    baseLayout: 'mt-2.5 relative flex items-center justify-between p-3 rounded-xl border-2'
-                }
-            ];
-
-            items.forEach(({ input, label, icon, baseLayout }) => {
-                if (input.disabled) {
-                    label.className = `${baseLayout} border-slate-100 bg-slate-50 opacity-60 cursor-not-allowed transition`;
-                    icon.className = 'fa-regular fa-square mr-1.5 text-slate-300';
-                } else if (input.checked) {
-                    label.className = `${baseLayout} border-blue-600 bg-blue-50/60 cursor-pointer transition shadow-sm`;
-                    icon.className = 'fa-solid fa-square-check mr-1.5 text-blue-600';
-                } else {
-                    label.className = `${baseLayout} border-slate-200 bg-white cursor-pointer hover:border-blue-400 transition`;
-                    icon.className = 'fa-regular fa-square mr-1.5 text-slate-400';
-                }
-            });
-        }
-
+        // ==================== 前台送出預約 ====================
         async function handlePublicBookingSubmit(e) {
             e.preventDefault();
-            if (!currentUser || !bookingsColRef) {
-                showToast('雲端資料庫尚未完成連線，請稍候再試。', 'warning');
-                return;
-            }
+            if (cloudInitPromise) await cloudInitPromise;
 
             const dateStr = document.getElementById('bookDate').value;
-            const morningChecked = document.querySelector('input[name="bookSlot"][value="morning"]').checked;
-            const afternoonChecked = document.querySelector('input[name="bookSlot"][value="afternoon"]').checked;
+            const morningChecked = document.getElementById('slotMorningCheckbox').checked;
+            const afternoonChecked = document.getElementById('slotAfternoonCheckbox').checked;
 
             const holiday = getHolidayInfo(dateStr);
             if (holiday.isRestricted) {
@@ -1351,155 +1278,122 @@
                 unit: document.getElementById('bookUnit').value.trim(),
                 phone: document.getElementById('bookPhone').value.trim(),
                 email: document.getElementById('bookEmail').value.trim(),
-                status: 'pending', // 預設待審核，須等謝老師確認後由助理核准
-                createdBy: currentUser.uid,
+                status: 'pending',
+                createdBy: currentUser ? currentUser.uid : 'local-tester',
                 createdAt: new Date().toISOString()
             };
 
             try {
-                await addDoc(bookingsColRef, newBooking);
+                if (isCloudReady && currentUser && bookingsColRef) {
+                    await addDoc(bookingsColRef, newBooking);
+                } else {
+                    bookings.unshift({ id: 'local_' + Date.now(), ...newBooking });
+                    refreshAllViews();
+                }
 
-                // 顯示預約成功與電話確認提醒 Modal
                 const venue = getVenueById(newBooking.venueId);
                 document.getElementById('successSummary').innerHTML = `
-                    <div><strong>預約場地：</strong>${venue.name} (${venue.subtitle})</div>
+                    <div><strong>預約場地：</strong>${venue.name}（${venue.capacity}）</div>
                     <div><strong>預約時間：</strong>${newBooking.date}｜${SLOTS[newBooking.slot].label}</div>
                     <div><strong>活動名稱：</strong>${escapeHtml(newBooking.title)}</div>
-                    <div><strong>預約單位：</strong>${escapeHtml(newBooking.unit)} (${escapeHtml(newBooking.name)})</div>
+                    <div><strong>預約單位：</strong>${escapeHtml(newBooking.unit)}（${escapeHtml(newBooking.name)}）</div>
                 `;
                 openModal('successModal');
 
-                // 清空表單
                 document.getElementById('bookingForm').reset();
+                document.getElementById('bookDate').value = dateStr;
                 document.getElementById('slotFulldayCheckbox').checked = false;
                 validateSelectedDateAndSlots();
             } catch (err) {
-                console.error('送出預約至雲端失敗：', err);
-                showToast('預約送出失敗，請檢查網路後再試。', 'error');
+                console.error('送出預約失敗：', err);
+                showToast('預約送出失敗，請檢查網路連線後再試。', 'error');
             } finally {
                 submitBtn.disabled = false;
             }
         }
 
-        // ------------------------------------------------------------
-        // 5. 視圖切換與管理者身分驗證
-        // ------------------------------------------------------------
-
-        function switchView(view) {
-            const publicView = document.getElementById('publicView');
-            const adminView = document.getElementById('adminView');
-            const navPublicBtn = document.getElementById('navPublicBtn');
-            const navAdminBtn = document.getElementById('navAdminBtn');
-
-            if (view === 'admin') {
-                if (!currentAdmin) {
-                    handleAdminNavClick();
-                    return;
-                }
-                publicView.classList.add('hidden');
-                adminView.classList.remove('hidden');
-                navAdminBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm';
-                navPublicBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
-                renderAdminDashboard();
-            } else {
-                adminView.classList.add('hidden');
-                publicView.classList.remove('hidden');
-                navPublicBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-blue-600 text-white shadow-sm';
-                navAdminBtn.className = 'px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-slate-100 text-slate-700 hover:bg-slate-200';
-                renderVenueCards();
-                renderCalendar();
-                validateSelectedDateAndSlots();
-            }
-        }
-
+        // ==================== 管理者登入與權限 ====================
         function handleAdminNavClick() {
             if (currentAdmin) {
                 switchView('admin');
             } else {
                 document.getElementById('adminLoginForm').reset();
-                document.getElementById('loginErrorMsg').classList.add('hidden');
+                document.getElementById('adminLoginError').classList.add('hidden');
                 openModal('adminLoginModal');
             }
         }
 
-        function handleAdminLogin(e) {
+        async function handleAdminLogin(e) {
             e.preventDefault();
-            const username = document.getElementById('loginUsername').value.trim();
-            const password = document.getElementById('loginPassword').value.trim();
+            if (cloudInitPromise) await cloudInitPromise;
 
-            const matched = getAllAdminAccounts().find(acc => acc.username === username && acc.password === password);
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value.trim();
+            const errorEl = document.getElementById('adminLoginError');
+
+            const matched = getAllAdminAccounts().find(
+                acc => acc.username === username && acc.password === password
+            );
+
             if (!matched) {
-                document.getElementById('loginErrorMsg').classList.remove('hidden');
+                errorEl.textContent = '帳號或密碼錯誤，請重新輸入。';
+                errorEl.classList.remove('hidden');
                 return;
             }
 
             currentAdmin = matched;
-            document.getElementById('navAdminText').textContent = `後台 (${matched.name})`;
-            document.getElementById('adminDisplayName').textContent = `${matched.name} (${matched.username})`;
-            document.getElementById('adminRoleBadge').textContent = matched.role;
+            closeModal('adminLoginModal');
+            document.getElementById('adminWelcomeText').textContent = `目前登入：${matched.name}（${matched.role}｜帳號：${matched.username}）`;
 
-            // 僅總管理者顯示「帳號管理」按鈕
-            const manageBtn = document.getElementById('manageAdminsBtn');
+            const accountsBtn = document.getElementById('openAdminAccountsBtn');
             if (matched.isSuperAdmin) {
-                manageBtn.classList.remove('hidden');
+                accountsBtn.classList.remove('hidden');
             } else {
-                manageBtn.classList.add('hidden');
+                accountsBtn.classList.add('hidden');
             }
 
-            closeModal('adminLoginModal');
-            showToast(`歡迎回來，${matched.name}！`, 'success');
+            showToast(`歡迎回來，${matched.name}`, 'success');
             switchView('admin');
         }
 
         function logoutAdmin() {
             currentAdmin = null;
-            document.getElementById('navAdminText').textContent = '管理者後台';
-            document.getElementById('manageAdminsBtn').classList.add('hidden');
-            showToast('已安全登出管理者後台', 'info');
+            showToast('已登出管理者後台', 'info');
             switchView('public');
         }
 
-        // ------------------------------------------------------------
-        // 5.5. 總管理者：後台帳號管理功能 (新增、檢視、刪除)
-        // ------------------------------------------------------------
-
+        // ==================== 總管理者：後台帳號管理 ====================
         function openAdminAccountsModal() {
-            if (!currentAdmin || !currentAdmin.isSuperAdmin) {
-                showToast('僅限總管理者使用帳號管理功能', 'error');
-                return;
-            }
-            document.getElementById('addAdminAccountForm').reset();
+            if (!currentAdmin || !currentAdmin.isSuperAdmin) return;
             renderAdminAccountsList();
             openModal('adminAccountsModal');
         }
 
         function renderAdminAccountsList() {
-            const allAccounts = getAllAdminAccounts();
             const listEl = document.getElementById('adminAccountsList');
-            const countEl = document.getElementById('adminAccountsCount');
-            countEl.textContent = `共 ${allAccounts.length} 組`;
+            if (!listEl) return;
+            const accounts = getAllAdminAccounts();
 
-            listEl.innerHTML = allAccounts.map(acc => `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border ${acc.isBuiltin ? 'border-indigo-200 bg-indigo-50/50' : 'border-slate-200 bg-white'}">
-                    <div class="space-y-0.5">
+            listEl.innerHTML = accounts.map(acc => `
+                <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white">
+                    <div>
                         <div class="flex items-center gap-2">
-                            <span class="font-bold text-sm text-slate-900">${escapeHtml(acc.name)}</span>
-                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${acc.isBuiltin ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'}">${escapeHtml(acc.role)}</span>
-                            ${acc.isBuiltin ? '<span class="text-[10px] font-bold text-indigo-600">系統預設</span>' : ''}
+                            <span class="font-bold text-slate-900 text-sm">${escapeHtml(acc.name)}</span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                                acc.isSuperAdmin ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'
+                            }">${escapeHtml(acc.role)}</span>
                         </div>
-                        <div class="text-xs text-slate-600 font-mono flex flex-wrap gap-x-3 gap-y-0.5">
-                            <span>帳號：<strong class="text-slate-800">${escapeHtml(acc.username)}</strong></span>
-                            <span>密碼：<strong class="text-slate-800">${escapeHtml(acc.password)}</strong></span>
+                        <div class="text-xs text-slate-500 mt-0.5 font-mono">
+                            帳號：${escapeHtml(acc.username)}｜密碼：${escapeHtml(acc.password)}
                         </div>
                     </div>
-                    <div class="flex justify-end">
-                        ${acc.isBuiltin
-                            ? '<span class="text-[11px] text-slate-400 px-2 py-1">不可刪除</span>'
-                            : `<button onclick="promptDeleteAdminAccount('${acc.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition flex items-center gap-1">
-                                    <i class="fa-solid fa-trash-can"></i> 刪除
-                               </button>`
-                        }
-                    </div>
+                    ${acc.isSuperAdmin
+                        ? `<span class="text-xs text-slate-400 font-medium">不可刪除</span>`
+                        : `<button type="button" onclick="promptDeleteAdminAccount('${acc.id}', '${escapeHtml(acc.username)}')"
+                                class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                                移除
+                           </button>`
+                    }
                 </div>
             `).join('');
         }
@@ -1507,13 +1401,10 @@
         async function handleAddAdminAccount(e) {
             e.preventDefault();
             if (!currentAdmin || !currentAdmin.isSuperAdmin) {
-                showToast('權限不足，僅總管理者可新增帳號', 'error');
+                showToast('僅總管理者可新增後台帳號', 'error');
                 return;
             }
-            if (!currentUser || !adminsColRef) {
-                showToast('雲端資料庫尚未完成連線，請稍候再試。', 'warning');
-                return;
-            }
+            if (cloudInitPromise) await cloudInitPromise;
 
             const username = document.getElementById('newAdminUsername').value.trim();
             const password = document.getElementById('newAdminPassword').value.trim();
@@ -1525,148 +1416,144 @@
                 return;
             }
 
-            // 檢查帳號是否重複（不分大小寫）
-            const exists = getAllAdminAccounts().some(acc => acc.username.toLowerCase() === username.toLowerCase());
-            if (exists) {
-                showToast(`帳號「${username}」已存在，請使用其他帳號名稱`, 'error');
+            if (getAllAdminAccounts().some(acc => acc.username.toLowerCase() === username.toLowerCase())) {
+                showToast(`帳號「${username}」已存在，請更換名稱`, 'error');
                 return;
             }
 
             const submitBtn = document.getElementById('addAdminSubmitBtn');
             submitBtn.disabled = true;
 
+            const newAccount = {
+                username,
+                password,
+                name,
+                role,
+                isSuperAdmin: false,
+                createdBy: currentAdmin.username,
+                createdAt: new Date().toISOString()
+            };
+
             try {
-                await addDoc(adminsColRef, {
-                    username,
-                    password,
-                    name,
-                    role,
-                    isSuperAdmin: false,
-                    createdBy: currentAdmin.username,
-                    createdAt: new Date().toISOString()
-                });
+                if (isCloudReady && currentUser && adminsColRef) {
+                    await addDoc(adminsColRef, newAccount);
+                    showToast(`已建立後台帳號「${username}」並同步至雲端`, 'success');
+                } else {
+                    cloudAdminAccounts.unshift({ id: 'local_admin_' + Date.now(), ...newAccount });
+                    renderAdminAccountsList();
+                    showToast(`已建立後台帳號「${username}」（本機測試模式）`, 'success');
+                }
                 document.getElementById('addAdminAccountForm').reset();
-                showToast(`已成功建立後台帳號「${username}」並同步至雲端`, 'success');
             } catch (err) {
-                console.error('新增後台帳號失敗：', err);
+                console.error('建立後台帳號失敗：', err);
                 showToast('建立帳號失敗，請稍後再試。', 'error');
             } finally {
                 submitBtn.disabled = false;
             }
         }
 
-        function promptDeleteAdminAccount(id) {
-            const target = cloudAdminAccounts.find(acc => acc.id === id);
-            if (!target) return;
+        function promptDeleteAdminAccount(id, username) {
             pendingDeleteType = 'admin';
             pendingDeleteId = id;
-            document.getElementById('deleteConfirmText').textContent = `即將刪除後台帳號「${target.name} (${target.username})」，刪除後該帳號將無法登入後台。`;
+            document.getElementById('deleteConfirmText').textContent = `確定要移除後台帳號「${username}」嗎？移除後該帳號將無法登入後台。`;
             openModal('confirmDeleteModal');
         }
 
-        // ------------------------------------------------------------
-        // 6. 管理者後台：儀表板、審核、新增/編輯 (支援假日特例)
-        // ------------------------------------------------------------
-
+        // ==================== 後台儀表板與預約管理 ====================
         function renderAdminDashboard() {
-            const pendingCount = bookings.filter(b => b.status === 'pending').length;
-            const confirmedCount = bookings.filter(b => b.status === 'confirmed').length;
-            document.getElementById('statPending').textContent = pendingCount;
-            document.getElementById('statConfirmed').textContent = confirmedCount;
-            document.getElementById('statTotal').textContent = bookings.length;
+            const total = bookings.length;
+            const pending = bookings.filter(b => b.status === 'pending').length;
+            const confirmed = bookings.filter(b => b.status === 'confirmed').length;
+            const holidayCount = bookings.filter(b => getHolidayInfo(b.date).isRestricted).length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statConfirmed').textContent = confirmed;
+            document.getElementById('statHoliday').textContent = holidayCount;
+
             renderAdminTable();
         }
 
+        function buildGoogleCalendarUrl(b) {
+            const venue = getVenueById(b.venueId);
+            const slot = SLOTS[b.slot] || SLOTS.morning;
+            const ymd = b.date.replace(/-/g, '');
+            const dates = `${ymd}T${slot.start}/${ymd}T${slot.end}`;
+            const text = encodeURIComponent(`[${venue.name}] ${b.title}`);
+            const details = encodeURIComponent(`預約單位：${b.unit}\n聯絡人：${b.name}\n聯絡電話：${b.phone}\n電子郵件：${b.email}`);
+            const location = encodeURIComponent(`南風薈萃AI創學中心 ${venue.name}`);
+            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dates}&details=${details}&location=${location}&ctz=Asia/Taipei`;
+        }
+
         function renderAdminTable() {
-            const venueFilter = document.getElementById('adminFilterVenue').value;
-            const statusFilter = document.getElementById('adminFilterStatus').value;
-            const keyword = document.getElementById('adminSearchInput').value.trim().toLowerCase();
+            const tbody = document.getElementById('adminTableBody');
+            if (!tbody) return;
+
+            const keyword = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+            const venueFilter = document.getElementById('adminFilterVenue')?.value || 'all';
+            const statusFilter = document.getElementById('adminFilterStatus')?.value || 'all';
 
             const filtered = bookings.filter(b => {
                 if (venueFilter !== 'all' && b.venueId !== venueFilter) return false;
                 if (statusFilter !== 'all' && b.status !== statusFilter) return false;
                 if (keyword) {
-                    const haystack = `${b.title} ${b.unit} ${b.name} ${b.phone} ${b.email} ${b.date}`.toLowerCase();
+                    const haystack = `${b.title} ${b.name} ${b.unit} ${b.phone} ${b.email} ${b.date}`.toLowerCase();
                     if (!haystack.includes(keyword)) return false;
                 }
                 return true;
-            }).sort((a, b) => {
-                // 待審核優先，其次依日期由近到遠排序
-                if (a.status !== b.status) return a.status === 'pending' ? -1 : 1;
-                return (a.date || '').localeCompare(b.date || '');
             });
 
-            const tbody = document.getElementById('adminTableBody');
-            const emptyState = document.getElementById('adminEmptyState');
-
             if (filtered.length === 0) {
-                tbody.innerHTML = '';
-                emptyState.classList.remove('hidden');
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">目前沒有符合條件的預約紀錄</td></tr>`;
                 return;
             }
 
-            emptyState.classList.add('hidden');
             tbody.innerHTML = filtered.map(b => {
                 const venue = getVenueById(b.venueId);
-                const slotInfo = SLOTS[b.slot] || SLOTS.morning;
+                const slot = SLOTS[b.slot] || SLOTS.morning;
                 const holiday = getHolidayInfo(b.date);
-                const isConfirmed = b.status === 'confirmed';
+                const gcalUrl = buildGoogleCalendarUrl(b);
 
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
-                        <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                            <div class="flex flex-col gap-1 items-start">
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${
-                                    isConfirmed
-                                        ? 'bg-emerald-100 text-emerald-700'
-                                        : 'bg-amber-100 text-amber-800'
-                                }">
-                                    <i class="fa-solid ${isConfirmed ? 'fa-circle-check' : 'fa-clock'} text-[10px]"></i>
-                                    ${isConfirmed ? '已核准' : '待審核'}
-                                </span>
-                                ${holiday && holiday.isRestricted
-                                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-100 text-indigo-700">
-                                            <i class="fa-solid fa-star text-[9px]"></i> 假日特例 (${escapeHtml(holiday.label)})
-                                       </span>`
-                                    : ''}
-                            </div>
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            ${b.status === 'confirmed'
+                                ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">已核准</span>`
+                                : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">待電話確認</span>`
+                            }
                         </td>
-                        <td class="py-3.5 px-4 align-top whitespace-nowrap">
-                            <div class="font-bold text-slate-900">${venue.name}</div>
-                            <div class="text-xs text-slate-600 mt-0.5 font-medium">
-                                <i class="fa-regular fa-calendar mr-1 text-slate-400"></i>${escapeHtml(b.date)}
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                                <span>${b.date}</span>
+                                ${holiday.isRestricted ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">假日</span>` : ''}
                             </div>
-                            <div class="text-xs text-blue-600 font-semibold mt-0.5">${slotInfo.label}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${slot.label}</div>
                         </td>
-                        <td class="py-3.5 px-4 align-top max-w-xs">
-                            <div class="font-bold text-slate-800 break-words">${escapeHtml(b.title)}</div>
+                        <td class="py-3.5 px-4 whitespace-nowrap font-semibold text-slate-800">${venue.name}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-900 max-w-[200px] truncate" title="${escapeHtml(b.title)}">${escapeHtml(b.title)}</td>
+                        <td class="py-3.5 px-4">
+                            <div class="font-semibold text-slate-800">${escapeHtml(b.unit)}｜${escapeHtml(b.name)}</div>
+                            <div class="text-xs text-slate-500">${escapeHtml(b.phone)}｜${escapeHtml(b.email)}</div>
                         </td>
-                        <td class="py-3.5 px-4 align-top">
-                            <div class="font-semibold text-slate-800">${escapeHtml(b.unit)}</div>
-                            <div class="text-xs text-slate-600 mt-0.5">
-                                <i class="fa-regular fa-user mr-1 text-slate-400"></i>${escapeHtml(b.name)}
-                                <span class="mx-1 text-slate-300">|</span>
-                                <i class="fa-solid fa-phone mr-1 text-slate-400"></i>${escapeHtml(b.phone)}
-                            </div>
-                            <div class="text-xs text-slate-500 mt-0.5 break-all">
-                                <i class="fa-regular fa-envelope mr-1 text-slate-400"></i>${escapeHtml(b.email)}
-                            </div>
-                        </td>
-                        <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
-                            <div class="flex flex-wrap justify-end gap-1.5">
-                                ${!isConfirmed
-                                    ? `<button onclick="approveBooking('${b.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center gap-1">
-                                            <i class="fa-solid fa-check"></i> 確認預約
+                        <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                                ${b.status === 'pending'
+                                    ? `<button type="button" onclick="approveBooking('${b.id}')"
+                                            class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                            確認預約
                                        </button>`
-                                    : `<a href="${buildGoogleCalendarUrl(b)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition flex items-center gap-1">
-                                            <i class="fa-brands fa-google"></i> 同步日曆
+                                    : `<a href="${gcalUrl}" target="_blank" rel="noopener noreferrer"
+                                            class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition">
+                                            同步 Google 日曆
                                        </a>`
                                 }
-                                <button onclick="openAdminBookingModal('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition flex items-center gap-1">
-                                    <i class="fa-solid fa-pen-to-square"></i> 編輯
+                                <button type="button" onclick="openAdminBookingModal('${b.id}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                    編輯
                                 </button>
-                                <button onclick="promptDeleteBooking('${b.id}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition flex items-center gap-1">
-                                    <i class="fa-solid fa-trash-can"></i> 刪除
+                                <button type="button" onclick="promptDeleteBooking('${b.id}')"
+                                    class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">
+                                    刪除
                                 </button>
                             </div>
                         </td>
@@ -1676,14 +1563,10 @@
         }
 
         async function approveBooking(id) {
-            if (!currentUser || !db) {
-                showToast('雲端資料庫尚未完成連線，請稍候再試。', 'warning');
-                return;
-            }
+            if (cloudInitPromise) await cloudInitPromise;
             const target = bookings.find(b => b.id === id);
             if (!target) return;
 
-            // 核准前檢查是否與其他已核准的時段衝突
             const conflict = bookings.find(b =>
                 b.id !== id &&
                 b.venueId === target.venueId &&
@@ -1692,20 +1575,27 @@
                 isSlotConflict(b.slot, target.slot)
             );
             if (conflict) {
-                showToast(`無法核准：該場地該時段已核准「${conflict.title}」，請先調整時段。`, 'error');
+                showToast(`無法核准：該時段已核准「${conflict.title}」，請先協調調整。`, 'error');
                 return;
             }
 
             try {
-                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', id);
-                await updateDoc(docRef, {
-                    status: 'confirmed',
-                    approvedBy: currentAdmin ? currentAdmin.username : 'admin',
-                    approvedAt: new Date().toISOString()
-                });
+                if (isCloudReady && currentUser && db) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', id);
+                    await updateDoc(docRef, {
+                        status: 'confirmed',
+                        approvedBy: currentAdmin ? currentAdmin.username : 'admin',
+                        approvedAt: new Date().toISOString()
+                    });
+                } else {
+                    target.status = 'confirmed';
+                    target.approvedBy = currentAdmin ? currentAdmin.username : 'admin';
+                    target.approvedAt = new Date().toISOString();
+                    refreshAllViews();
+                }
                 showToast('已確認預約並正式匯入公開行事曆！', 'success');
             } catch (err) {
-                console.error('核准預約失敗：', err);
+                console.error('核准失敗：', err);
                 showToast('核准操作失敗，請稍後再試。', 'error');
             }
         }
@@ -1718,7 +1608,7 @@
             if (editId) {
                 const target = bookings.find(b => b.id === editId);
                 if (!target) return;
-                document.getElementById('adminModalTitle').textContent = '編輯場地預約資料';
+                document.getElementById('adminBookingModalTitle').textContent = '編輯預約資料';
                 document.getElementById('adminBookVenue').value = target.venueId;
                 document.getElementById('adminBookStatus').value = target.status;
                 document.getElementById('adminBookDate').value = target.date;
@@ -1729,7 +1619,7 @@
                 document.getElementById('adminBookPhone').value = target.phone;
                 document.getElementById('adminBookEmail').value = target.email;
             } else {
-                document.getElementById('adminModalTitle').textContent = '新增場地預約 (管理者權限)';
+                document.getElementById('adminBookingModalTitle').textContent = '新增預約（含假日特例權限）';
                 document.getElementById('adminBookVenue').value = selectedVenueId;
                 document.getElementById('adminBookStatus').value = 'confirmed';
                 document.getElementById('adminBookDate').value = formatDateStr(new Date());
@@ -1741,26 +1631,19 @@
 
         function checkAdminHolidayHint() {
             const dateStr = document.getElementById('adminBookDate').value;
-            const hintEl = document.getElementById('adminHolidayHint');
-            if (!dateStr) {
-                hintEl.classList.add('hidden');
-                return;
-            }
+            const hint = document.getElementById('adminHolidayHint');
             const holiday = getHolidayInfo(dateStr);
-            if (holiday && holiday.isRestricted) {
-                hintEl.textContent = `※ 此日為${holiday.reason}（管理者特例可安排預約）`;
-                hintEl.classList.remove('hidden');
+            if (holiday.isRestricted) {
+                hint.textContent = `提醒：此日期為「${holiday.reason}」，將以管理者特例權限新增排程。`;
+                hint.classList.remove('hidden');
             } else {
-                hintEl.classList.add('hidden');
+                hint.classList.add('hidden');
             }
         }
 
         async function handleAdminSaveBooking(e) {
             e.preventDefault();
-            if (!currentUser || !bookingsColRef || !db) {
-                showToast('雲端資料庫尚未完成連線，請稍候再試。', 'warning');
-                return;
-            }
+            if (cloudInitPromise) await cloudInitPromise;
 
             const editId = document.getElementById('editBookingId').value;
             const payload = {
@@ -1775,7 +1658,6 @@
                 email: document.getElementById('adminBookEmail').value.trim()
             };
 
-            // 若儲存狀態為「已核准」，檢查是否與其他已核准預約衝堂
             if (payload.status === 'confirmed') {
                 const conflict = bookings.find(b =>
                     b.id !== editId &&
@@ -1791,21 +1673,40 @@
             }
 
             try {
-                if (editId) {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', editId);
-                    await updateDoc(docRef, {
-                        ...payload,
-                        updatedBy: currentAdmin ? currentAdmin.username : 'admin',
-                        updatedAt: new Date().toISOString()
-                    });
-                    showToast('已更新預約資料並同步至雲端', 'success');
+                if (isCloudReady && currentUser && bookingsColRef && db) {
+                    if (editId) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', editId);
+                        await updateDoc(docRef, {
+                            ...payload,
+                            updatedBy: currentAdmin ? currentAdmin.username : 'admin',
+                            updatedAt: new Date().toISOString()
+                        });
+                        showToast('已更新預約資料並同步至雲端', 'success');
+                    } else {
+                        await addDoc(bookingsColRef, {
+                            ...payload,
+                            createdBy: currentAdmin ? currentAdmin.username : currentUser.uid,
+                            createdAt: new Date().toISOString()
+                        });
+                        showToast('已新增預約資料並同步至雲端', 'success');
+                    }
                 } else {
-                    await addDoc(bookingsColRef, {
-                        ...payload,
-                        createdBy: currentAdmin ? currentAdmin.username : currentUser.uid,
-                        createdAt: new Date().toISOString()
-                    });
-                    showToast('已新增預約資料並同步至雲端', 'success');
+                    if (editId) {
+                        const idx = bookings.findIndex(b => b.id === editId);
+                        if (idx !== -1) {
+                            bookings[idx] = { ...bookings[idx], ...payload };
+                        }
+                        showToast('已更新預約資料（本機測試模式）', 'success');
+                    } else {
+                        bookings.unshift({
+                            id: 'local_' + Date.now(),
+                            ...payload,
+                            createdBy: currentAdmin ? currentAdmin.username : 'admin',
+                            createdAt: new Date().toISOString()
+                        });
+                        showToast('已新增預約資料（本機測試模式）', 'success');
+                    }
+                    refreshAllViews();
                 }
                 closeModal('adminBookingModal');
             } catch (err) {
@@ -1814,136 +1715,94 @@
             }
         }
 
-        // 刪除確認
         function promptDeleteBooking(id) {
             const target = bookings.find(b => b.id === id);
             if (!target) return;
             pendingDeleteType = 'booking';
             pendingDeleteId = id;
-            document.getElementById('deleteConfirmText').textContent = `即將刪除「${target.date} ${target.title} (${target.unit})」，此動作無法復原。`;
+            document.getElementById('deleteConfirmText').textContent = `即將刪除「${target.date} ${target.title}（${target.unit}）」，此動作無法復原。`;
             openModal('confirmDeleteModal');
         }
 
+        // ==================== 事件綁定與全域掛載 ====================
+        document.getElementById('bookDate').addEventListener('change', () => {
+            validateSelectedDateAndSlots();
+            renderCalendar();
+        });
+
+        document.getElementById('slotMorningCheckbox').addEventListener('change', syncFulldayCheckbox);
+        document.getElementById('slotAfternoonCheckbox').addEventListener('change', syncFulldayCheckbox);
+        document.getElementById('slotFulldayCheckbox').addEventListener('change', (e) => {
+            const checked = e.target.checked;
+            const m = document.getElementById('slotMorningCheckbox');
+            const a = document.getElementById('slotAfternoonCheckbox');
+            if (!m.disabled) m.checked = checked;
+            if (!a.disabled) a.checked = checked;
+        });
+
+        document.getElementById('bookingForm').addEventListener('submit', handlePublicBookingSubmit);
+        document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
+        document.getElementById('adminBookingForm').addEventListener('submit', handleAdminSaveBooking);
+        document.getElementById('addAdminAccountForm').addEventListener('submit', handleAddAdminAccount);
+
         document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
-            if (!pendingDeleteId || !currentUser || !db) return;
+            if (!pendingDeleteId) return;
+            if (cloudInitPromise) await cloudInitPromise;
             const idToDelete = pendingDeleteId;
             const typeToDelete = pendingDeleteType;
             pendingDeleteId = null;
+
             try {
-                if (typeToDelete === 'admin') {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'admin_accounts', idToDelete);
+                if (isCloudReady && currentUser && db) {
+                    const colName = typeToDelete === 'admin' ? 'admin_accounts' : 'bookings';
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', colName, idToDelete);
                     await deleteDoc(docRef);
                     closeModal('confirmDeleteModal');
-                    showToast('已從雲端移除該後台帳號', 'info');
+                    showToast(typeToDelete === 'admin' ? '已從雲端移除該後台帳號' : '已從雲端刪除該筆預約資料', 'info');
                 } else {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', idToDelete);
-                    await deleteDoc(docRef);
+                    if (typeToDelete === 'admin') {
+                        cloudAdminAccounts = cloudAdminAccounts.filter(acc => acc.id !== idToDelete);
+                        renderAdminAccountsList();
+                        showToast('已移除該後台帳號（本機測試模式）', 'info');
+                    } else {
+                        bookings = bookings.filter(b => b.id !== idToDelete);
+                        refreshAllViews();
+                        showToast('已刪除該筆預約資料（本機測試模式）', 'info');
+                    }
                     closeModal('confirmDeleteModal');
-                    showToast('已從雲端刪除該筆預約資料', 'info');
                 }
             } catch (err) {
-                console.error('刪除資料失敗：', err);
+                console.error('刪除失敗：', err);
                 showToast('刪除失敗，請稍後再試。', 'error');
             }
         });
 
-        // 產生一鍵同步至 Google 日曆的連結
-        function buildGoogleCalendarUrl(b) {
-            const venue = getVenueById(b.venueId);
-            const slotInfo = SLOTS[b.slot];
-            const dateCompact = b.date.replace(/-/g, '');
-            const dates = `${dateCompact}T${slotInfo.start}/${dateCompact}T${slotInfo.end}`;
-            const text = encodeURIComponent(`[${venue.name}] ${b.title}`);
-            const details = encodeURIComponent(`預約單位：${b.unit}\n預約人：${b.name}\n聯絡電話：${b.phone}\nEmail：${b.email}`);
-            const location = encodeURIComponent(`臺南智慧教育訓練中心 ${venue.name} (${venue.subtitle})`);
-            return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dates}&details=${details}&location=${location}&ctz=Asia/Taipei`;
-        }
-
-        // ------------------------------------------------------------
-        // 7. 通用 UI 工具 (Modal, Toast, XSS 防護)
-        // ------------------------------------------------------------
-
-        function openModal(id) {
-            const el = document.getElementById(id);
-            el.classList.remove('hidden');
-            el.classList.add('flex');
-        }
-
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            el.classList.add('hidden');
-            el.classList.remove('flex');
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-500 text-white',
-                info: 'bg-slate-800 text-white'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                error: 'fa-circle-xmark',
-                warning: 'fa-triangle-exclamation',
-                info: 'fa-circle-info'
-            };
-
-            const toast = document.createElement('div');
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5 fade-in pointer-events-auto max-w-sm`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(6px)';
-                toast.style.transition = 'all 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 3200);
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m]);
-        }
-
-        // 將模組內函式掛載至全域 window，供 HTML 事件屬性呼叫
+        // 掛載至 window 供 HTML inline 事件呼叫
         Object.assign(window, {
             switchView,
-            handleAdminNavClick,
-            handleAdminLogin,
-            logoutAdmin,
-            openAdminAccountsModal,
-            handleAddAdminAccount,
-            promptDeleteAdminAccount,
             selectVenue,
             changeMonth,
             goToToday,
-            handleCalendarDayClick,
-            validateSelectedDateAndSlots,
-            handleIndividualSlotChange,
-            handleFulldayToggle,
-            handlePublicBookingSubmit,
+            handleCalendarDateClick,
+            handleAdminNavClick,
+            logoutAdmin,
+            openAdminAccountsModal,
+            promptDeleteAdminAccount,
             renderAdminTable,
             approveBooking,
             openAdminBookingModal,
             checkAdminHolidayHint,
-            handleAdminSaveBooking,
             promptDeleteBooking,
             openModal,
             closeModal
         });
 
-        // 初始化頁面與啟動雲端同步
+        // 啟動雲端連線並初始化畫面
+        cloudInitPromise = initCloudSync();
         window.onload = function() {
             selectVenue('3f');
-            // 預設帶入下一個非假日平日作為表單建議日期
             document.getElementById('bookDate').value = getRelativeWeekday(1);
             validateSelectedDateAndSlots();
-            initCloudSync();
         };
     </script>
 </body>
