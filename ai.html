@@ -112,9 +112,9 @@
                     <div class="text-sm text-slate-700 leading-relaxed">
                         <p class="font-semibold text-slate-900">預約須知與審核流程</p>
                         <p class="mt-0.5">
-                            週六、週日及國定假日不開放線上預約。送出申請後，請務必致電
+                            僅開放預約<strong>五個月內</strong>之平日日期（週六、週日及國定假日不開放線上預約）。送出申請後，請務必致電
                             <span class="font-bold text-indigo-700">AI 創學中心謝老師 (06-5922089#610)</span>
-                            確認，待助理於後台核准後，場次將正式匯入公開行事曆。
+                            確認，待老師於後台核准後，場次將正式匯入公開行事曆。
                         </p>
                     </div>
                 </div>
@@ -213,6 +213,7 @@
                             </label>
                             <input type="date" id="bookDate" required
                                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition">
+                            <p id="bookDateRangeNote" class="mt-1 text-xs text-slate-500"></p>
                             <p id="dateRestrictionHint" class="hidden mt-1.5 text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
                         </div>
 
@@ -425,6 +426,98 @@
         </div>
     </footer>
 
+    <!-- ==================== 彈出視窗：詳閱場地借用規則確認 ==================== -->
+    <div id="rulesConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 flex flex-col max-h-[90vh] overflow-hidden">
+            <!-- 標題列 -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80 shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">請詳閱場地借用規則</h3>
+                        <p class="text-xs text-slate-500">請詳細閱讀以下規範，同意後方可正式送出預約申請</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('rulesConfirmModal')" aria-label="關閉視窗"
+                    class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-200/60 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- 規則內文捲動區 -->
+            <div id="rulesScrollContainer" class="px-6 py-5 overflow-y-auto text-sm text-slate-700 leading-relaxed space-y-4">
+                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-4 text-slate-800">
+                    <p class="font-bold text-indigo-900 mb-2">借用規則：</p>
+                    <p class="font-semibold mb-2">一、借用單位須於活動前，派員場勘及進行設備測試，以確保活動進行順暢：</p>
+                    <div class="space-y-2 text-slate-700 pl-1">
+                        <p>（一）<strong>一樓活動中心：</strong>容納人數約一百五十人，設備配置有麥克風、大電視、投影設備及移動式會議桌椅，屬多功能研習活動空間。</p>
+                        <p>（二）<strong>二樓領航室：</strong>容納人數約七十人，設備配置有麥克風、大電視、移動式會議桌椅，適合研習、工作坊或跨領域教學分享。</p>
+                        <p>（三）<strong>二樓機器人教室一及二：</strong>容納人數約三十人，設備配置有麥克風及大電視。因涉及機器人、無人機或科技教具操作，須嚴格遵守本中心電力安全條款、操作或搬移設備時嚴禁拖行重物，以避免損壞地板鋪面；教室內全面禁止用餐與攜帶食物，以維護精密電子壽命。</p>
+                        <p>（四）<strong>三樓視聽教室：</strong>容納人數約三百人，設備配置有麥克風及投影設備，為階梯式研習會議空間，為維護場地及設借用單位得使用本中心場地之範圍。本場域全面禁止飲食，主辦單位備有講師茶水不在此限。</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="font-bold text-slate-900 mb-1.5">二、本中心場地使用時段如下，有特殊情形經本中心同意者，得延長之：</p>
+                    <div class="space-y-1 pl-2">
+                        <p>（一）上午八時至中午十二時。</p>
+                        <p>（二）下午一時至下午五時。</p>
+                        <p>（三）週六及週日為本中心場地與設備維護保養日，不開放使用。</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="font-bold text-slate-900 mb-1.5">三、場地借用方式：</p>
+                    <div class="space-y-1.5 pl-2">
+                        <p>（一）申請人員於預約系統須詳填活動性質，並由本中心管理人員線上審核通過後，方完成借用程序。</p>
+                        <p>（二）預約場地經審核通過後，如有取消預約、資料變更或日期調整需求，應於預約日前三日，逕向本中心管理人員電話聯繫辦理。</p>
+                        <p>（三）為有效運用公共資源，預約場地經審核通過後，預約當日不開放取消，若當日無故未使用場地者，將列入違規計點紀錄，當年度違規計點達三次以上者，暫停該申請人員及所屬機關學校之預約權限。</p>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+                    <p class="font-bold text-amber-950 mb-1.5">四、借用單位應下列環境維護義務，未履行義務者，將直接列入違規計點：</p>
+                    <div class="space-y-1.5 pl-1 text-amber-900">
+                        <p>（一）<strong>場地復原：</strong>活動結束後，借用單位須將移動式課桌椅及麥克風等設備歸位，並確實關閉各項電器（如大電視、投影機、移動式擴音機及數位海報機等）、冷氣空調及門窗；借用單位所需其他物品或設備，請借用單位自行攜帶。</p>
+                        <p>（二）<strong>廢棄物清運：</strong>借用單位辦理活動所產生之垃圾、廚餘或資源回收物等，請於活動結束後自行清運，不得留置於本中心場域或公用垃圾桶。</p>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="font-bold text-slate-900 mb-1.5">五、停車及其他注意事項：</p>
+                    <div class="space-y-1.5 pl-2">
+                        <p>（一）本中心設有停車場，並實施車輛進出管制，借用單位如有講師或貴賓車輛需要停放，應於研習活動前一週通知本中心管理人員預先保留車位。</p>
+                        <p>（二）本規則未盡事宜，以本中心網路預約系統網站之最新公告為準。</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部同意與操作按鈕 -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+                <p class="text-xs text-slate-500">點擊「我同意，送出預約單」即代表借用單位同意遵守上述全部規則。</p>
+                <div class="flex items-center justify-end gap-2.5 shrink-0">
+                    <button type="button" onclick="closeModal('rulesConfirmModal')"
+                        class="px-4 py-2.5 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 text-sm font-semibold transition">
+                        不同意／返回修改
+                    </button>
+                    <button id="confirmRulesAgreeBtn" type="button"
+                        class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        <span>我同意，送出預約單</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== 彈出視窗：預約送出成功提醒 ==================== -->
     <div id="successModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
@@ -437,7 +530,7 @@
             <div class="mt-4 bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 leading-relaxed">
                 <p class="font-bold text-amber-950 mb-1">重要提醒：尚須完成電話確認</p>
                 <p>
-                    請立即撥打電話向 <strong class="text-rose-700">AI 創學中心謝老師 (06-5922089#610)</strong> 確認借用事宜。待助理進入後台點選「確認預約」後，您的場次才會正式匯入公開行事曆。
+                    請立即撥打電話向 <strong class="text-rose-700">AI 創學中心謝老師 (06-5922089#610)</strong> 確認借用事宜。待老師進入後台點選「確認預約」後，您的場次才會正式匯入公開行事曆。
                 </p>
             </div>
             <div id="successSummary" class="mt-4 bg-slate-50 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5 border border-slate-200"></div>
@@ -752,6 +845,7 @@
         let currentAdmin = null;
         let pendingDeleteId = null;
         let pendingDeleteType = 'booking';
+        let pendingPublicBooking = null;
 
         // 雲端資料庫連線狀態
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
@@ -821,6 +915,30 @@
                 return { isRestricted: true, reason: day === 0 ? '週日不開放一般預約' : '週六不開放一般預約' };
             }
             return { isRestricted: false, reason: '' };
+        }
+
+        function getMaxBookableDateStr() {
+            const now = new Date();
+            const targetMonth = now.getMonth() + 5;
+            const maxDate = new Date(now.getFullYear(), targetMonth, now.getDate());
+            // 處理月底進位（例如 9/30 加 5 個月時調整為 2 月底）
+            if (maxDate.getMonth() !== targetMonth % 12) {
+                maxDate.setDate(0);
+            }
+            return formatDateStr(maxDate);
+        }
+
+        function getDateRangeStatus(dateStr) {
+            if (!dateStr) return { isOutOfRange: false, type: '', reason: '' };
+            const todayStr = formatDateStr(new Date());
+            const maxDateStr = getMaxBookableDateStr();
+            if (dateStr < todayStr) {
+                return { isOutOfRange: true, type: 'past', reason: '無法預約已過去的日期，請選擇今天以後的平日。' };
+            }
+            if (dateStr > maxDateStr) {
+                return { isOutOfRange: true, type: 'beyond', reason: `僅開放預約五個月內的日期（最晚可預約至 ${maxDateStr}）。` };
+            }
+            return { isOutOfRange: false, type: '', reason: '' };
         }
 
         function isSlotConflict(slotA, slotB) {
@@ -1063,6 +1181,7 @@
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const holiday = getHolidayInfo(dateStr);
+                const rangeStatus = getDateRangeStatus(dateStr);
                 const isToday = dateStr === todayStr;
                 const isSelected = dateStr === selectedDateStr;
 
@@ -1074,7 +1193,9 @@
 
                 const cellBg = holiday.isRestricted
                     ? 'bg-rose-50/60'
-                    : (isSelected ? 'bg-indigo-50/80 ring-2 ring-inset ring-indigo-500' : 'bg-white hover:bg-slate-50');
+                    : (rangeStatus.isOutOfRange
+                        ? 'bg-slate-100/70'
+                        : (isSelected ? 'bg-indigo-50/80 ring-2 ring-inset ring-indigo-500' : 'bg-white hover:bg-slate-50'));
 
                 const eventsHtml = dayBookings.map(b => {
                     const slotInfo = SLOTS[b.slot] || SLOTS.morning;
@@ -1087,7 +1208,7 @@
 
                 const holidayBadge = NATIONAL_HOLIDAYS[dateStr]
                     ? `<div class="text-[10px] text-rose-600 font-semibold truncate">${NATIONAL_HOLIDAYS[dateStr]}</div>`
-                    : '';
+                    : (rangeStatus.type === 'beyond' ? `<div class="text-[10px] text-slate-400 truncate">尚未開放</div>` : '');
 
                 html += `
                     <div onclick="handleCalendarDateClick('${dateStr}')"
@@ -1096,7 +1217,7 @@
                             <span class="text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${
                                 isToday
                                     ? 'bg-indigo-600 text-white'
-                                    : (holiday.isRestricted ? 'text-rose-600' : 'text-slate-700')
+                                    : (holiday.isRestricted ? 'text-rose-600' : (rangeStatus.isOutOfRange ? 'text-slate-400' : 'text-slate-700'))
                             }">${day}</span>
                             ${dayBookings.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${dayBookings.length}場</span>` : ''}
                         </div>
@@ -1111,24 +1232,31 @@
 
         function handleCalendarDateClick(dateStr) {
             const holiday = getHolidayInfo(dateStr);
+            const rangeStatus = getDateRangeStatus(dateStr);
             const dayBookings = bookings.filter(b =>
                 b.venueId === selectedVenueId &&
                 b.date === dateStr &&
                 b.status === 'confirmed'
             );
 
-            // 若非假日則帶入右側預約表單
-            if (!holiday.isRestricted) {
+            // 若在五個月內且非假日，則帶入右側預約表單
+            if (!holiday.isRestricted && !rangeStatus.isOutOfRange) {
                 document.getElementById('bookDate').value = dateStr;
                 validateSelectedDateAndSlots();
                 renderCalendar();
+            } else if (rangeStatus.isOutOfRange && dayBookings.length === 0 && !holiday.isRestricted) {
+                showToast(rangeStatus.reason, 'warning');
+                return;
             }
 
-            // 若該日已有排程或是國定假日，同時開啟明細檢視
+            // 若該日已有排程或是國定假日／超出預約範圍，同時開啟明細檢視
             if (dayBookings.length > 0 || holiday.isRestricted) {
                 const venue = getVenueById(selectedVenueId);
                 document.getElementById('dayDetailTitle').textContent = `${dateStr}｜${venue.name}`;
                 let content = '';
+                if (rangeStatus.isOutOfRange) {
+                    content += `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">${rangeStatus.reason}</div>`;
+                }
                 if (holiday.isRestricted) {
                     content += `<div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700">${holiday.reason}（僅管理者後台可排定假日場次）</div>`;
                 }
@@ -1184,9 +1312,29 @@
 
             if (!dateStr) return;
 
+            const rangeStatus = getDateRangeStatus(dateStr);
+            if (rangeStatus.isOutOfRange) {
+                const statusLabel = rangeStatus.type === 'past' ? '已過期' : '尚未開放';
+                hintEl.textContent = rangeStatus.reason;
+                hintEl.classList.remove('hidden');
+                morningCb.disabled = true;
+                afternoonCb.disabled = true;
+                fulldayCb.disabled = true;
+                morningCb.checked = false;
+                afternoonCb.checked = false;
+                fulldayCb.checked = false;
+                morningStatus.textContent = statusLabel;
+                morningStatus.className = 'text-[11px] font-medium mt-1 text-rose-500';
+                afternoonStatus.textContent = statusLabel;
+                afternoonStatus.className = 'text-[11px] font-medium mt-1 text-rose-500';
+                fulldayStatus.textContent = statusLabel;
+                submitBtn.disabled = true;
+                return;
+            }
+
             const holiday = getHolidayInfo(dateStr);
             if (holiday.isRestricted) {
-                hintEl.textContent = `${holiday.reason}。週六、週日與國定假日不開放線上預約，請改選平日。`;
+                hintEl.textContent = `${holiday.reason}。週六、週日及國定假日不開放線上預約，請改選其他平日。`;
                 hintEl.classList.remove('hidden');
                 morningCb.disabled = true;
                 afternoonCb.disabled = true;
@@ -1198,14 +1346,12 @@
                 morningStatus.className = 'text-[11px] font-medium mt-1 text-rose-500';
                 afternoonStatus.textContent = '假日不開放';
                 afternoonStatus.className = 'text-[11px] font-medium mt-1 text-rose-500';
-                fulldayStatus.textContent = '假日不開放';
+                fulldayStatus.textContent = '不開放';
                 submitBtn.disabled = true;
                 return;
             }
 
             hintEl.classList.add('hidden');
-            submitBtn.disabled = false;
-
             const confirmedOnDate = bookings.filter(b =>
                 b.venueId === selectedVenueId &&
                 b.date === dateStr &&
@@ -1225,32 +1371,36 @@
             afternoonStatus.textContent = afternoonTaken ? '已被預約' : '可預約';
             afternoonStatus.className = `text-[11px] font-medium mt-1 ${afternoonTaken ? 'text-rose-500' : 'text-emerald-600'}`;
 
-            const fulldayAvailable = !morningTaken && !afternoonTaken;
-            fulldayCb.disabled = !fulldayAvailable;
-            if (!fulldayAvailable) fulldayCb.checked = false;
-            fulldayStatus.textContent = fulldayAvailable ? '可選' : '無法全天';
-            fulldayStatus.className = `text-[11px] font-semibold ${fulldayAvailable ? 'text-indigo-600' : 'text-slate-400'}`;
+            const canFullday = !morningTaken && !afternoonTaken;
+            fulldayCb.disabled = !canFullday;
+            if (!canFullday) fulldayCb.checked = false;
+            fulldayStatus.textContent = canFullday ? '可選' : '無法選全天';
 
-            if (morningTaken && afternoonTaken) {
-                submitBtn.disabled = true;
-            }
+            submitBtn.disabled = morningTaken && afternoonTaken;
+            syncFulldayCheckbox();
         }
 
         function syncFulldayCheckbox() {
-            const morningCb = document.getElementById('slotMorningCheckbox');
-            const afternoonCb = document.getElementById('slotAfternoonCheckbox');
-            const fulldayCb = document.getElementById('slotFulldayCheckbox');
-            fulldayCb.checked = !fulldayCb.disabled && morningCb.checked && afternoonCb.checked;
+            const m = document.getElementById('slotMorningCheckbox');
+            const a = document.getElementById('slotAfternoonCheckbox');
+            const f = document.getElementById('slotFulldayCheckbox');
+            if (!f.disabled) {
+                f.checked = m.checked && a.checked;
+            }
         }
 
-        // ==================== 前台送出預約 ====================
-        async function handlePublicBookingSubmit(e) {
+        function handlePublicBookingSubmit(e) {
             e.preventDefault();
-            if (cloudInitPromise) await cloudInitPromise;
 
             const dateStr = document.getElementById('bookDate').value;
             const morningChecked = document.getElementById('slotMorningCheckbox').checked;
             const afternoonChecked = document.getElementById('slotAfternoonCheckbox').checked;
+
+            const rangeStatus = getDateRangeStatus(dateStr);
+            if (rangeStatus.isOutOfRange) {
+                showToast(rangeStatus.reason, 'error');
+                return;
+            }
 
             const holiday = getHolidayInfo(dateStr);
             if (holiday.isRestricted) {
@@ -1266,10 +1416,8 @@
                 ? 'fullday'
                 : (morningChecked ? 'morning' : 'afternoon');
 
-            const submitBtn = document.getElementById('submitBookingBtn');
-            submitBtn.disabled = true;
-
-            const newBooking = {
+            // 暫存表單資料，待使用者詳閱借用規則並點擊「我同意」後再正式寫入
+            pendingPublicBooking = {
                 venueId: selectedVenueId,
                 date: dateStr,
                 slot: slotValue,
@@ -1278,7 +1426,26 @@
                 unit: document.getElementById('bookUnit').value.trim(),
                 phone: document.getElementById('bookPhone').value.trim(),
                 email: document.getElementById('bookEmail').value.trim(),
-                status: 'pending',
+                status: 'pending'
+            };
+
+            const scrollBox = document.getElementById('rulesScrollContainer');
+            if (scrollBox) scrollBox.scrollTop = 0;
+            openModal('rulesConfirmModal');
+        }
+
+        async function confirmAndSubmitBooking() {
+            if (!pendingPublicBooking) return;
+            if (cloudInitPromise) await cloudInitPromise;
+
+            const agreeBtn = document.getElementById('confirmRulesAgreeBtn');
+            const submitBtn = document.getElementById('submitBookingBtn');
+            agreeBtn.disabled = true;
+            submitBtn.disabled = true;
+
+            const newBooking = {
+                ...pendingPublicBooking,
+                agreedRules: true,
                 createdBy: currentUser ? currentUser.uid : 'local-tester',
                 createdAt: new Date().toISOString()
             };
@@ -1291,6 +1458,10 @@
                     refreshAllViews();
                 }
 
+                closeModal('rulesConfirmModal');
+                const savedDate = newBooking.date;
+                pendingPublicBooking = null;
+
                 const venue = getVenueById(newBooking.venueId);
                 document.getElementById('successSummary').innerHTML = `
                     <div><strong>預約場地：</strong>${venue.name}（${venue.capacity}）</div>
@@ -1301,13 +1472,14 @@
                 openModal('successModal');
 
                 document.getElementById('bookingForm').reset();
-                document.getElementById('bookDate').value = dateStr;
+                document.getElementById('bookDate').value = savedDate;
                 document.getElementById('slotFulldayCheckbox').checked = false;
                 validateSelectedDateAndSlots();
             } catch (err) {
                 console.error('送出預約失敗：', err);
                 showToast('預約送出失敗，請檢查網路連線後再試。', 'error');
             } finally {
+                agreeBtn.disabled = false;
                 submitBtn.disabled = false;
             }
         }
@@ -1741,6 +1913,7 @@
         });
 
         document.getElementById('bookingForm').addEventListener('submit', handlePublicBookingSubmit);
+        document.getElementById('confirmRulesAgreeBtn').addEventListener('click', confirmAndSubmitBooking);
         document.getElementById('adminLoginForm').addEventListener('submit', handleAdminLogin);
         document.getElementById('adminBookingForm').addEventListener('submit', handleAdminSaveBooking);
         document.getElementById('addAdminAccountForm').addEventListener('submit', handleAddAdminAccount);
@@ -1800,8 +1973,19 @@
         // 啟動雲端連線並初始化畫面
         cloudInitPromise = initCloudSync();
         window.onload = function() {
+            const bookDateInput = document.getElementById('bookDate');
+            const todayStr = formatDateStr(new Date());
+            const maxDateStr = getMaxBookableDateStr();
+            bookDateInput.min = todayStr;
+            bookDateInput.max = maxDateStr;
+
+            const rangeNote = document.getElementById('bookDateRangeNote');
+            if (rangeNote) {
+                rangeNote.textContent = `僅開放預約五個月內之日期（${todayStr} 至 ${maxDateStr}）`;
+            }
+
             selectVenue('3f');
-            document.getElementById('bookDate').value = getRelativeWeekday(1);
+            bookDateInput.value = getRelativeWeekday(1);
             validateSelectedDateAndSlots();
         };
     </script>
